@@ -28,7 +28,8 @@ Deno.serve(async (req) => {
     const { data: quien, error: errU } = await sb.auth.getUser(token);
     if (errU || !quien?.user) return json({ error: "Tu sesión no es válida. Vuelve a entrar al panel." }, 401);
     const yo = quien.user;
-    const { data: miPerfil } = await sb.from("perfiles").select("rol").eq("id", yo.id).maybeSingle();
+    const { data: miPerfil, error: errPerfil } = await sb.from("perfiles").select("rol").eq("id", yo.id).maybeSingle();
+    if (errPerfil) return json({ error: "No se pudo leer tu perfil: " + errPerfil.message }, 500);
     if (miPerfil?.rol !== "admin") return json({ error: "Solo un administrador puede manejar usuarios." }, 403);
 
     const b = await req.json().catch(() => ({}));

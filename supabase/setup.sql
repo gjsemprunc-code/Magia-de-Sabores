@@ -60,6 +60,10 @@ grant usage on schema public to anon, authenticated;
 grant select on public.sitio to anon, authenticated;
 grant update (datos, actualizado, actualizado_por) on public.sitio to authenticated;
 grant select on public.perfiles to authenticated;
+-- La función «usuarios» usa el rol service_role: necesita acceso explícito a las tablas.
+grant usage on schema public to service_role;
+grant select, insert, update, delete on public.perfiles to service_role;
+grant select, update on public.sitio to service_role;
 
 -- 4) Fotos (Storage) ----------------------------------------------------
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
