@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Panel · Magia de Sabores</title>
+<link rel="icon" href="img/logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --p:#e2187a; --ink:#1c0d17;
+  --p-d:color-mix(in srgb,var(--p) 80%,#000); --p-l:color-mix(in srgb,var(--p) 12%,#fff); --p-s:color-mix(in srgb,var(--p) 5%,#fff);
+  --bg:#f7f4f6; --card:#fff; --txt:#2a1f26; --mut:#857680; --line:#ece4e9; --ok:#16a34a; --warn:#d97706; --bad:#dc2626;
+  --r:18px; --sh:0 1px 2px rgba(40,10,30,.05),0 8px 24px -12px rgba(40,10,30,.15);
+  --fd:"Bricolage Grotesque",system-ui,sans-serif; --fb:"Plus Jakarta Sans",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--fb);background:var(--bg);color:var(--txt);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+a{color:inherit}
+img{display:block;max-width:100%}
+.hidden{display:none!important}
+.mut{color:var(--mut)}
+h1,h2,h3{font-family:var(--fd);letter-spacing:-.01em;color:var(--ink)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;border-radius:12px;font-weight:700;transition:.2s;white-space:nowrap;background:#fff;border:1px solid var(--line);font-size:.92rem;text-decoration:none}
+.btn:hover{border-color:var(--p);color:var(--p)}
+.btn.p{background:var(--p);border-color:var(--p);color:#fff;box-shadow:0 8px 20px -10px var(--p)}
+.btn.p:hover{background:var(--p-d);color:#fff}
+.btn.k{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn.s{padding:7px 12px;font-size:.84rem;border-radius:10px}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.btn.glow{animation:glow 2s infinite}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--p) 50%,transparent)}50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--p) 0%,transparent)}}
+
+/* ---------- Login ---------- */
+.login{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 15% 20%,color-mix(in srgb,var(--p) 55%,transparent),transparent 45%),radial-gradient(circle at 85% 80%,color-mix(in srgb,var(--p) 40%,#7b2cff 30%),transparent 45%),var(--ink);position:relative;overflow:hidden}
+.lcard{width:min(430px,100%);background:rgba(255,255,255,.97);border-radius:28px;padding:36px 32px;box-shadow:0 40px 80px -30px rgba(0,0,0,.6);position:relative}
+.lcard .lg{width:96px;height:96px;border-radius:50%;margin:-84px auto 14px;box-shadow:0 0 0 6px #fff,0 20px 40px -10px rgba(0,0,0,.4);object-fit:cover;background:#fff}
+.lcard h1{text-align:center;font-size:1.6rem}
+.lcard>p{text-align:center;color:var(--mut);margin:2px 0 24px}
+label.f{display:block;font-weight:700;font-size:.86rem;margin-bottom:14px;color:var(--ink)}
+label.f small{font-weight:500;color:var(--mut)}
+.in,label.f input,label.f textarea,label.f select{display:block;width:100%;margin-top:6px;padding:11px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;outline:0;transition:.2s;font-weight:500}
+.in:focus,label.f input:focus,label.f textarea:focus,label.f select:focus{border-color:var(--p);box-shadow:0 0 0 4px var(--p-l)}
+label.f textarea{resize:vertical;min-height:80px}
+.check{display:flex;align-items:center;gap:9px;font-size:.9rem;margin:6px 0 18px;cursor:pointer}
+.check input{width:18px;height:18px;accent-color:var(--p)}
+.lcard .btn.p{width:100%;padding:14px;font-size:1rem}
+.err{background:#fef2f2;color:var(--bad);padding:11px 14px;border-radius:12px;font-size:.88rem;margin-top:14px;font-weight:600}
+details.help{margin-top:18px;font-size:.88rem;color:var(--mut)}
+details.help summary,details.adv summary{cursor:pointer;font-weight:700;color:var(--p);margin-bottom:8px}
+details.help ol{padding-left:20px;display:grid;gap:5px}
+details.adv{margin-bottom:12px;font-size:.88rem}
+.row3{display:grid;grid-template-columns:1fr 1fr .6fr;gap:8px}
+
+/* ---------- App ---------- */
+.app{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
+.app.conPrev{grid-template-columns:250px 1fr 470px}
+.side{background:var(--ink);color:#fff;padding:22px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;overflow:auto;z-index:30}
+.sbrand{display:flex;align-items:center;gap:11px;padding:0 8px 22px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:14px}
+.sbrand img{width:44px;height:44px;border-radius:50%;object-fit:cover;background:#fff}
+.sbrand b{font-family:var(--fd);font-size:1.02rem;display:block;line-height:1.15}
+.sbrand small{color:rgba(255,255,255,.5);font-size:.78rem}
+.snav{display:grid;gap:3px}
+.snav button{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;color:rgba(255,255,255,.7);font-weight:600;text-align:left;transition:.2s;width:100%}
+.snav button i{font-style:normal;width:22px;text-align:center;font-size:1.05rem}
+.snav button:hover{background:rgba(255,255,255,.06);color:#fff}
+.snav button.on{background:var(--p);color:#fff;box-shadow:0 10px 20px -10px var(--p)}
+.snav .grp{font-size:.7rem;text-transform:uppercase;letter-spacing:.14em;color:rgba(255,255,255,.35);padding:14px 12px 4px;font-weight:700}
+.sfoot{margin-top:auto;padding-top:16px;display:grid;gap:6px}
+.sfoot a,.sfoot button{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;color:rgba(255,255,255,.6);font-weight:600;text-decoration:none;font-size:.9rem}
+.sfoot a:hover,.sfoot button:hover{background:rgba(255,255,255,.06);color:#fff}
+main{min-width:0;display:flex;flex-direction:column}
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(12px);display:flex;align-items:center;gap:12px;padding:16px 28px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.top h2{font-size:1.45rem;margin-right:auto}
+.menub{display:none;width:42px;height:42px;border-radius:12px;background:#fff;border:1px solid var(--line);font-size:1.2rem}
+.estado{display:inline-flex;align-items:center;gap:7px;font-size:.82rem;font-weight:700;padding:6px 12px;border-radius:999px;background:#ecfdf3;color:var(--ok)}
+.estado::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.estado.pend{background:#fff7ed;color:var(--warn)}
+.content{padding:28px;max-width:1100px;width:100%}
+.sec{display:none;animation:fi .35s ease}
+.sec.on{display:block}
+@keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border-radius:var(--r);padding:24px;box-shadow:var(--sh);margin-bottom:20px;border:1px solid var(--line)}
+.card>h3{font-size:1.15rem;margin-bottom:4px}
+.card>p.d{color:var(--mut);font-size:.9rem;margin-bottom:18px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:0 18px}
+.hint{font-size:.82rem;margin-top:-8px;margin-bottom:14px;color:var(--mut)}
+.hint.ok{color:var(--ok)}.hint.bad{color:var(--bad)}
+@media(max-width:1250px){.app.conPrev{grid-template-columns:250px 1fr}}
+@media(max-width:900px){
+  .app,.app.conPrev{grid-template-columns:1fr}
+  .side{position:fixed;left:0;top:0;width:270px;transform:translateX(-100%);transition:.3s}
+  .side.on{transform:none;box-shadow:20px 0 60px rgba(0,0,0,.4)}
+  .menub{display:grid;place-items:center}
+  .top{padding:12px 16px}.top h2{font-size:1.2rem}
+  .content{padding:16px}
+  .g2,.g3{grid-template-columns:1fr}
+  .tacts .lbl{display:none}
+}
+.tacts{display:flex;gap:8px;flex-wrap:wrap}
+
+/* ---------- Resumen ---------- */
+.hello{background:linear-gradient(120deg,var(--ink),color-mix(in srgb,var(--p) 60%,var(--ink)));color:#fff;border-radius:22px;padding:30px;display:flex;gap:22px;align-items:center;margin-bottom:20px;position:relative;overflow:hidden}
+.hello::after{content:"";position:absolute;width:280px;height:280px;border-radius:50%;background:var(--p);filter:blur(70px);opacity:.6;right:-80px;top:-100px}
+.hello img{width:84px;height:84px;border-radius:50%;background:#fff;object-fit:cover;flex:none;position:relative;z-index:1}
+.hello div{position:relative;z-index:1}
+.hello h1{color:#fff;font-size:1.7rem}
+.hello p{color:rgba(255,255,255,.75)}
+.hello a{color:#fff;font-weight:700}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--sh)}
+.kpi b{font-family:var(--fd);font-size:2rem;color:var(--ink);display:block;line-height:1.1}
+.kpi span{color:var(--mut);font-size:.85rem;font-weight:600}
+.todo{display:grid;gap:8px}
+.todo button{display:flex;align-items:center;gap:12px;padding:13px 15px;border-radius:14px;border:1px solid var(--line);text-align:left;transition:.2s;background:#fff}
+.todo button:hover{border-color:var(--p);background:var(--p-s)}
+.todo button i{font-style:normal;font-size:1.2rem}
+.todo button span{flex:1}
+.todo button.ok{opacity:.55}
+.todo button em{font-style:normal;font-size:.78rem;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--p-l);color:var(--p-d)}
+.todo button.ok em{background:#ecfdf3;color:var(--ok)}
+.quick{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.quick button{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;text-align:left;transition:.2s}
+.quick button:hover{border-color:var(--p);transform:translateY(-2px);box-shadow:var(--sh)}
+.quick i{font-style:normal;font-size:1.6rem;display:block;margin-bottom:6px}
+.quick b{display:block;color:var(--ink)}
+.quick small{color:var(--mut)}
+@media(max-width:900px){.kpis{grid-template-columns:1fr 1fr}.hello{flex-direction:column;text-align:center}}
+
+/* ---------- Productos ---------- */
+.ptools{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.ptools .in{margin:0;flex:1;min-width:200px}
+.plist{display:grid;gap:12px}
+.pc{display:flex;gap:16px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px;box-shadow:var(--sh);transition:.2s}
+.pc:hover{border-color:color-mix(in srgb,var(--p) 40%,var(--line))}
+.pc.off{opacity:.6}
+.pcimg{width:88px;height:88px;border-radius:14px;overflow:hidden;flex:none;background:var(--p-l);display:grid;place-items:center;position:relative}
+.pcimg img{width:100%;height:100%;object-fit:cover}
+.pcimg svg{width:78%}
+.nf{position:absolute;bottom:5px;right:5px;background:rgba(0,0,0,.65);color:#fff;font-size:.7rem;padding:2px 7px;border-radius:999px;font-weight:700}
+.pcb{flex:1;min-width:0}
+.pcb small{color:var(--p);font-weight:800;font-size:.72rem;text-transform:uppercase;letter-spacing:.08em}
+.pcb b{display:block;font-size:1.05rem;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rg{color:var(--mut);font-size:.86rem}
+.pctog{display:flex;align-items:center;gap:14px;margin-top:6px}
+.sw{display:inline-flex;align-items:center;gap:8px;font-size:.84rem;font-weight:600;cursor:pointer;user-select:none}
+.sw input{display:none}
+.sw i{width:38px;height:22px;border-radius:11px;background:#d9cfd5;position:relative;transition:.2s;flex:none}
+.sw i::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.sw input:checked+i{background:var(--ok)}
+.sw input:checked+i::after{left:19px}
+.star{font-size:1.25rem;color:#d9cfd5;line-height:1;transition:.2s}
+.star.on{color:#f5b301}
+.pcacts{display:flex;gap:4px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.ib{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;border:1px solid var(--line);background:#fff;transition:.2s;font-size:.95rem}
+.ib:hover{border-color:var(--p);color:var(--p)}
+.ib.del:hover{border-color:var(--bad);color:var(--bad);background:#fef2f2}
+.ib:disabled{opacity:.3;cursor:default}
+@media(max-width:700px){.pc{flex-wrap:wrap}.pcacts{width:100%;justify-content:flex-start}.pcimg{width:70px;height:70px}}
+
+/* ---------- Listas ---------- */
+.list{display:grid;gap:10px;margin-bottom:12px}
+.lrow{display:grid;gap:8px;align-items:start;background:var(--p-s);border:1px solid var(--line);border-radius:14px;padding:10px}
+.lrow input,.lrow textarea,.lrow select{width:100%;padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;outline:0;min-width:0}
+.lrow input:focus,.lrow textarea:focus,.lrow select:focus{border-color:var(--p)}
+.lrow textarea{resize:vertical;min-height:62px}
+.lacts{display:flex;gap:4px}
+.lacts button{width:34px;height:38px;border-radius:9px;background:#fff;border:1px solid var(--line);font-weight:700}
+.lacts button:hover{border-color:var(--p);color:var(--p)}
+.lacts button.del:hover{border-color:var(--bad);color:var(--bad)}
+.lacts button:disabled{opacity:.3}
+.chipsl{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chipsl span{display:inline-flex;align-items:center;gap:4px;background:var(--p-l);color:var(--p-d);border-radius:999px;padding:4px 6px 4px 12px;font-weight:600;font-size:.88rem}
+.chipsl span button{width:22px;height:22px;border-radius:50%;color:var(--p-d);font-size:.8rem}
+.chipsl span button:hover{background:#fff}
+.addchip{display:flex;gap:8px}
+.addchip input{flex:1;padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;outline:0}
+.addchip input:focus{border-color:var(--p)}
+
+/* ---------- Imágenes ---------- */
+.imgone{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.imgbox{width:120px;height:120px;border-radius:18px;overflow:hidden;background:var(--p-s);border:2px dashed var(--line);display:grid;place-items:center;color:var(--mut);font-size:.8rem;flex:none}
+.imgbox img{width:100%;height:100%;object-fit:cover}
+.imgbox.round{border-radius:50%}
+.imgbox.wide{width:220px;height:130px}
+.imgacts{display:flex;gap:8px;flex-wrap:wrap}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.gal.drag{outline:3px dashed var(--p);outline-offset:6px;border-radius:12px}
+.ft{position:relative;aspect-ratio:1;border-radius:14px;overflow:hidden;background:var(--p-s);border:2px solid transparent}
+.ft.pri{border-color:var(--p)}
+.ft img{width:100%;height:100%;object-fit:cover}
+.ft .tag{position:absolute;top:6px;left:6px;background:var(--p);color:#fff;font-size:.68rem;font-weight:800;padding:3px 8px;border-radius:999px}
+.ftacts{position:absolute;inset:auto 0 0;display:flex;justify-content:center;gap:4px;padding:6px;background:linear-gradient(transparent,rgba(0,0,0,.6));opacity:0;transition:.2s}
+.ft:hover .ftacts{opacity:1}
+@media(hover:none){.ftacts{opacity:1}}
+.ftacts button{width:30px;height:30px;border-radius:8px;background:rgba(255,255,255,.92);font-size:.8rem}
+.ftacts button:disabled{opacity:.35}
+.ftadd{aspect-ratio:1;border-radius:14px;border:2px dashed color-mix(in srgb,var(--p) 40%,var(--line));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;color:var(--p);transition:.2s;text-align:center;font-size:.82rem;font-weight:700;background:var(--p-s)}
+.ftadd:hover{background:var(--p-l)}
+.ftadd b{font-size:1.8rem;line-height:1}
+
+/* ---------- Apariencia ---------- */
+.temas{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.tema{border:2px solid var(--line);border-radius:16px;padding:12px;text-align:left;transition:.2s;background:#fff}
+.tema:hover{transform:translateY(-2px)}
+.tema.on{border-color:var(--ink);box-shadow:var(--sh)}
+.tema .sw4{display:flex;height:38px;border-radius:10px;overflow:hidden;margin-bottom:8px}
+.tema .sw4 span{flex:1}
+.tema b{font-size:.86rem}
+.colores{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.colr{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:14px;padding:10px;font-size:.86rem;font-weight:700}
+.colr input{width:42px;height:42px;border:0;border-radius:10px;padding:0;background:none;cursor:pointer;flex:none}
+.colr small{display:block;color:var(--mut);font-weight:500;font-size:.76rem}
+.togs{display:grid;gap:12px}
+.dias{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 16px}
+.dias button{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);font-weight:800;background:#fff}
+.dias button.on{background:var(--p);border-color:var(--p);color:#fff}
+@media(max-width:900px){.colores{grid-template-columns:1fr 1fr}}
+
+/* ---------- Modal ---------- */
+.modal{position:fixed;inset:0;z-index:100;background:rgba(20,6,15,.55);backdrop-filter:blur(4px);display:flex;align-items:flex-start;justify-content:center;padding:30px 16px;overflow:auto}
+.mbox{background:#fff;border-radius:24px;width:min(760px,100%);box-shadow:0 40px 80px -20px rgba(0,0,0,.4);animation:fi .3s ease}
+.mh{display:flex;justify-content:space-between;align-items:center;padding:20px 24px;border-bottom:1px solid var(--line)}
+.mh h3{font-size:1.3rem}
+.mb{padding:22px 24px}
+.mf{display:flex;justify-content:flex-end;gap:10px;padding:16px 24px;border-top:1px solid var(--line);position:sticky;bottom:0;background:#fff;border-radius:0 0 24px 24px}
+.sizes{display:grid;gap:8px;margin-bottom:10px}
+.size{display:grid;grid-template-columns:1fr 160px 38px;gap:8px}
+.size input{padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;outline:0;width:100%}
+.size input:focus{border-color:var(--p)}
+.precio{position:relative}
+.precio::before{content:"$";position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--mut);font-weight:700}
+.precio input{padding-left:24px}
+.ilus{display:flex;gap:16px;align-items:center}
+.ilus .pv{width:90px;height:90px;border-radius:16px;background:var(--p-l);display:grid;place-items:center}
+.ilus .pv svg{width:80%}
+.ilus input{width:44px;height:44px;border:0;padding:0;border-radius:10px;cursor:pointer;background:none}
+.sep{height:1px;background:var(--line);margin:20px 0}
+.lbl{font-weight:700;font-size:.86rem;color:var(--ink);margin-bottom:8px;display:block}
+.cbox{background:#fff;border-radius:22px;padding:28px;width:min(420px,100%);text-align:center;margin:auto;animation:fi .25s ease}
+.cbox p{margin:8px 0 22px;font-size:1.02rem}
+.cbox div{display:flex;gap:10px;justify-content:center}
+#confirm,#pubOv{align-items:center}
+.pubbox{background:#fff;border-radius:24px;padding:34px;width:min(400px,100%);text-align:center;margin:auto}
+.spin{width:54px;height:54px;border-radius:50%;border:5px solid var(--p-l);border-top-color:var(--p);animation:sp 1s linear infinite;margin:0 auto 16px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.bar{height:8px;border-radius:4px;background:var(--p-l);overflow:hidden;margin-top:14px}
+.bar i{display:block;height:100%;background:var(--p);width:0;transition:width .3s}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,120px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:999px;font-weight:600;z-index:200;transition:transform .35s cubic-bezier(.3,1.4,.5,1);max-width:92vw;text-align:center;box-shadow:0 20px 40px -10px rgba(0,0,0,.4)}
+.toast.on{transform:translate(-50%,0)}
+
+/* ---------- Vista previa ---------- */
+.prev{position:sticky;top:0;height:100vh;background:#efe9ed;border-left:1px solid var(--line);display:flex;flex-direction:column;z-index:25}
+.ptop{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line);background:#fff}
+.ptop b{margin-right:auto;font-size:.95rem}
+.seg{display:flex;background:var(--bg);border-radius:10px;padding:3px}
+.seg button{padding:6px 11px;border-radius:8px;font-size:.82rem;font-weight:700;color:var(--mut)}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:var(--sh)}
+.pfbox{flex:1;position:relative;overflow:hidden;margin:14px;border-radius:16px;background:#fff;box-shadow:var(--sh)}
+.pfbox iframe{position:absolute;top:0;left:50%;border:0;transform-origin:top center;background:#fff}
+@media(max-width:1250px){.prev{position:fixed;inset:0;height:auto;z-index:90}}
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<div class="login" id="login">
+  <div class="lcard">
+    <img class="lg" id="lLogo" src="img/logo.jpg" alt="">
+    <h1>Panel de administración</h1>
+    <p id="lNombre">Magia de Sabores</p>
+    <label class="f">Clave de acceso <small>(token de GitHub)</small><input id="lToken" type="password" placeholder="github_pat_…" autocomplete="off"></label>
+    <details class="adv"><summary>Datos del repositorio</summary>
+      <div class="row3">
+        <label class="f">Usuario<input id="lOwner"></label>
+        <label class="f">Repositorio<input id="lRepo"></label>
+        <label class="f">Rama<input id="lBranch" placeholder="main"></label>
+      </div>
+    </details>
+    <label class="check"><input type="checkbox" id="lRem" checked> Recordar en este dispositivo</label>
+    <button class="btn p" id="lBtn">Entrar al panel</button>
+    <div class="err hidden" id="lErr"></div>
+    <details class="help"><summary>¿Cómo obtengo la clave?</summary>
+      <ol>
+        <li>Entra a GitHub → <b>Settings → Developer settings → Personal access tokens → Fine-grained tokens</b>.</li>
+        <li>Presiona <b>Generate new token</b>, ponle un nombre y una fecha de vencimiento.</li>
+        <li>En <b>Repository access</b> elige <b>Only select repositories</b> y marca este repositorio.</li>
+        <li>En <b>Permissions → Contents</b> elige <b>Read and write</b>.</li>
+        <li>Genera el token, cópialo y pégalo aquí. Guárdalo en un lugar seguro.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<!-- ============ APP ============ -->
+<div class="app hidden" id="app">
+  <aside class="side" id="side">
+    <div class="sbrand"><img id="sLogo" src="img/logo.jpg" alt=""><div><b id="sNombre">Magia de Sabores</b><small>Panel de administración</small></div></div>
+    <nav class="snav" id="snav">
+      <button data-s="resumen" class="on"><i>🏠</i>Inicio</button>
+      <div class="grp">Contenido</div>
+      <button data-s="banner"><i>✨</i>Banner principal</button>
+      <button data-s="productos"><i>🎂</i>Productos</button>
+      <button data-s="personalizada"><i>🎨</i>Torta personalizada</button>
+      <button data-s="nosotros"><i>💗</i>Nosotros</button>
+      <button data-s="testimonios"><i>⭐</i>Testimonios</button>
+      <button data-s="faq"><i>❓</i>Preguntas frecuentes</button>
+      <div class="grp">Negocio</div>
+      <button data-s="tienda"><i>📞</i>Contacto y horario</button>
+      <button data-s="pagos"><i>💳</i>Formas de pago</button>
+      <button data-s="apariencia"><i>🖌️</i>Logo y colores</button>
+    </nav>
+    <div class="sfoot">
+      <a id="sVer" href="./" target="_blank" rel="noopener">🌐 Ver mi página</a>
+      <button id="sSalir">🚪 Cerrar sesión</button>
+    </div>
+  </aside>
+
+  <main>
+    <header class="top">
+      <button class="menub" id="menuB" aria-label="Menú">☰</button>
+      <h2 id="secT">Inicio</h2>
+      <span class="estado" id="estado">Todo publicado</span>
+      <div class="tacts">
+        <button class="btn" id="bPrev">👁 <span class="lbl">Vista previa</span></button>
+        <button class="btn" id="bDesc" disabled>↺ <span class="lbl">Descartar</span></button>
+        <button class="btn p" id="bPub" disabled>🚀 Publicar cambios</button>
+      </div>
+    </header>
+
+    <div class="content" id="content">
+
+      <!-- Inicio -->
+      <section class="sec on" data-sec="resumen">
+        <div class="hello"><img id="rLogo" src="img/logo.jpg" alt=""><div><h1>¡Hola! 👋</h1><p>Desde aquí cambias todo lo de tu página: productos, fotos, precios, textos, logo y colores. Cuando termines, presiona <b>Publicar cambios</b>.</p><p style="margin-top:8px">Tu página: <a id="rUrl" target="_blank" rel="noopener"></a></p></div></div>
+        <div class="kpis" id="kpis"></div>
+        <div class="card"><h3>Para que tu página luzca increíble</h3><p class="d">Pendientes sugeridos. Toca uno para ir directo.</p><div class="todo" id="todo"></div></div>
+        <div class="card"><h3>Accesos rápidos</h3><p class="d">Lo que más se usa.</p>
+          <div class="quick">
+            <button data-go="productos" data-new="1"><i>➕</i><b>Nueva torta</b><small>Agregar al catálogo</small></button>
+            <button data-go="banner"><i>✨</i><b>Banner</b><small>Título y fotos de portada</small></button>
+            <button data-go="apariencia"><i>🖌️</i><b>Logo y colores</b><small>La identidad de tu marca</small></button>
+            <button data-go="tienda"><i>📞</i><b>WhatsApp</b><small>Contacto y horario</small></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Banner -->
+      <section class="sec" data-sec="banner">
+        <div class="card"><h3>Textos del banner</h3><p class="d">Es lo primero que ven tus visitantes. Frases cortas funcionan mejor.</p>
+          <label class="f">Etiqueta superior<input data-k="banner.etiqueta" placeholder="Repostería artesanal · Santiago"></label>
+          <div class="g2">
+            <label class="f">Título <small>(letra grande)</small><input data-k="banner.titulo" placeholder="Endulzamos tus"></label>
+            <label class="f">Título en letra cursiva <small>(degradado)</small><input data-k="banner.tituloScript" placeholder="momentos mágicos"></label>
+          </div>
+          <label class="f">Texto de presentación<textarea data-k="banner.subtitulo" rows="3"></textarea></label>
+          <div class="g2">
+            <label class="f">Botón principal<input data-k="banner.botonPrincipal" placeholder="Ver catálogo"></label>
+            <label class="f">Botón secundario<input data-k="banner.botonSecundario" placeholder="Diseña tu torta"></label>
+          </div>
+        </div>
+        <div class="card"><h3>Fotos de fondo</h3><p class="d">Opcional. Si subes varias, se van alternando con un efecto de movimiento suave. Usa fotos horizontales y bien iluminadas.</p>
+          <div class="gal" id="galBanner"></div>
+        </div>
+        <div class="card"><h3>Datos destacados</h3><p class="d">Las cifras o frases cortas bajo los botones (ej. «+500 · Clientes felices»).</p>
+          <div class="list" data-list="stats"></div><button class="btn s" data-ladd="stats">＋ Agregar dato</button>
+        </div>
+        <div class="card"><h3>Cinta animada</h3><p class="d">Las palabras que se desplazan en la franja de color bajo el banner.</p>
+          <div class="chipsl" data-chips="marquesina"></div>
+          <div class="addchip"><input placeholder="Escribe y presiona Enter" data-chipadd="marquesina"><button class="btn s" data-chipbtn="marquesina">Agregar</button></div>
+        </div>
+        <div class="card"><label class="sw"><input type="checkbox" data-k="secciones.anilloLogo"><i></i>Mostrar el texto giratorio alrededor del logo</label></div>
+      </section>
+
+      <!-- Productos -->
+      <section class="sec" data-sec="productos">
+        <div class="ptools">
+          <input class="in" id="pBuscar" type="search" placeholder="🔍 Buscar por nombre o categoría">
+          <button class="btn p" id="pNuevo">＋ Nueva torta</button>
+        </div>
+        <div class="plist" id="pLista"></div>
+        <p class="mut" style="margin-top:14px;font-size:.86rem">Consejo: usa ↑ ↓ para cambiar el orden en que aparecen. La ★ marca un producto como «Favorito».</p>
+      </section>
+
+      <!-- Personalizada -->
+      <section class="sec" data-sec="personalizada">
+        <div class="card"><label class="sw"><input type="checkbox" data-k="secciones.personalizada"><i></i>Mostrar la sección «Diseña tu torta» en la página</label></div>
+        <div class="card"><h3>Opciones para el cliente</h3><p class="d">El cliente elige entre estas opciones y te llega la cotización armada por WhatsApp.</p>
+          <span class="lbl">Ocasiones</span><div class="chipsl" data-chips="personalizada.ocasiones"></div>
+          <div class="addchip" style="margin-bottom:20px"><input placeholder="Nueva ocasión + Enter" data-chipadd="personalizada.ocasiones"><button class="btn s" data-chipbtn="personalizada.ocasiones">Agregar</button></div>
+          <span class="lbl">Sabores de bizcocho</span><div class="chipsl" data-chips="personalizada.sabores"></div>
+          <div class="addchip" style="margin-bottom:20px"><input placeholder="Nuevo sabor + Enter" data-chipadd="personalizada.sabores"><button class="btn s" data-chipbtn="personalizada.sabores">Agregar</button></div>
+          <span class="lbl">Rellenos</span><div class="chipsl" data-chips="personalizada.rellenos"></div>
+          <div class="addchip" style="margin-bottom:20px"><input placeholder="Nuevo relleno + Enter" data-chipadd="personalizada.rellenos"><button class="btn s" data-chipbtn="personalizada.rellenos">Agregar</button></div>
+          <span class="lbl">Coberturas</span><div class="chipsl" data-chips="personalizada.coberturas"></div>
+          <div class="addchip"><input placeholder="Nueva cobertura + Enter" data-chipadd="personalizada.coberturas"><button class="btn s" data-chipbtn="personalizada.coberturas">Agregar</button></div>
+        </div>
+      </section>
+
+      <!-- Nosotros -->
+      <section class="sec" data-sec="nosotros">
+        <div class="card"><label class="sw"><input type="checkbox" data-k="secciones.nosotros"><i></i>Mostrar la sección «Nosotros»</label></div>
+        <div class="card"><h3>Tu historia</h3><p class="d">Cuéntale a tus clientes quién está detrás de cada torta. Genera mucha confianza.</p>
+          <label class="f">Título<input data-k="nosotros.titulo"></label>
+          <label class="f">Texto<textarea data-k="nosotros.texto" rows="7"></textarea></label>
+          <span class="lbl">Foto <small class="mut" style="font-weight:500">(vertical, idealmente tú en tu cocina. Si no subes una, se muestra el logo)</small></span>
+          <div class="imgone" data-img="nosotros.foto" data-max="1200"></div>
+        </div>
+      </section>
+
+      <!-- Testimonios -->
+      <section class="sec" data-sec="testimonios">
+        <div class="card"><label class="sw"><input type="checkbox" data-k="secciones.testimonios"><i></i>Mostrar testimonios <small class="mut" style="font-weight:500">(solo aparece si hay al menos uno)</small></label></div>
+        <div class="card"><h3>Opiniones de clientes</h3><p class="d">Copia aquí los mensajes bonitos que te mandan por WhatsApp o Instagram (con su permiso).</p>
+          <div class="list" data-list="testimonios"></div><button class="btn s" data-ladd="testimonios">＋ Agregar testimonio</button>
+        </div>
+      </section>
+
+      <!-- FAQ -->
+      <section class="sec" data-sec="faq">
+        <div class="card"><label class="sw"><input type="checkbox" data-k="secciones.faq"><i></i>Mostrar preguntas frecuentes</label></div>
+        <div class="card"><h3>Preguntas frecuentes</h3><p class="d">Responde las dudas que más te hacen y ahórrate mensajes.</p>
+          <div class="list" data-list="faq"></div><button class="btn s" data-ladd="faq">＋ Agregar pregunta</button>
+        </div>
+      </section>
+
+      <!-- Tienda -->
+      <section class="sec" data-sec="tienda">
+        <div class="card"><h3>Nombre y contacto</h3><p class="d">Los pedidos llegan a este WhatsApp.</p>
+          <div class="g2">
+            <label class="f">Nombre de la tienda<input data-k="tienda.nombre"></label>
+            <label class="f">Firma <small>(debajo del nombre)</small><input data-k="tienda.firma" placeholder="by Raquel Monserratt"></label>
+          </div>
+          <label class="f">WhatsApp <small>(con código de país, ej. 56 9 8415 6983)</small><input data-k="tienda.whatsapp" id="tWa" inputmode="tel"></label>
+          <div class="hint" id="waHint"></div>
+          <label class="f">Saludo con que empiezan los mensajes<input data-k="tienda.saludo"></label>
+          <div class="g3">
+            <label class="f">Instagram <small>(usuario)</small><input data-k="tienda.instagram" placeholder="magiadesabores"></label>
+            <label class="f">Facebook <small>(usuario o enlace)</small><input data-k="tienda.facebook"></label>
+            <label class="f">TikTok <small>(usuario)</small><input data-k="tienda.tiktok"></label>
+          </div>
+          <label class="f">Correo <small>(opcional)</small><input data-k="tienda.email" type="email"></label>
+        </div>
+        <div class="card"><h3>Horario</h3><p class="d">Se usa para mostrar «Abierto ahora» en el banner (hora de Chile).</p>
+          <label class="f">Horario <small>(texto que se muestra)</small><input data-k="tienda.horario"></label>
+          <span class="lbl">Días de atención</span>
+          <div class="dias" id="dias"></div>
+          <div class="g2">
+            <label class="f">Abre<input type="time" data-k="tienda.horaApertura"></label>
+            <label class="f">Cierra<input type="time" data-k="tienda.horaCierre"></label>
+          </div>
+        </div>
+        <div class="card"><h3>Entregas y ubicación</h3>
+          <div class="g2">
+            <label class="f">Ciudad o comuna<input data-k="tienda.ciudad" placeholder="Santiago"></label>
+            <label class="f">Días mínimos de anticipación<input type="number" min="0" max="60" data-k="tienda.anticipacionDias" data-t="num"></label>
+          </div>
+          <label class="f">Texto de anticipación<input data-k="tienda.anticipacion"></label>
+          <label class="f">Entrega / delivery<input data-k="tienda.entrega"></label>
+          <label class="f">Dirección para el mapa <small>(opcional; si la dejas vacía no se muestra mapa)</small><input data-k="tienda.direccionMapa" placeholder="Calle 123, Comuna, Región"></label>
+          <label class="f">Frase del pie de página<textarea data-k="tienda.descripcionPie" rows="2"></textarea></label>
+        </div>
+      </section>
+
+      <!-- Pagos -->
+      <section class="sec" data-sec="pagos">
+        <div class="card"><h3>Formas de pago</h3><p class="d">Aparecen en la sección «Cómo pedir». En el ícono puedes poner un emoji.</p>
+          <div class="list" data-list="pagos"></div><button class="btn s" data-ladd="pagos">＋ Agregar forma de pago</button>
+        </div>
+        <div class="card"><h3>Nota sobre pagos</h3>
+          <label class="f">Texto<textarea data-k="tienda.notaPagos" rows="3"></textarea></label>
+        </div>
+      </section>
+
+      <!-- Apariencia -->
+      <section class="sec" data-sec="apariencia">
+        <div class="card"><h3>Logo</h3><p class="d">Se usa en el menú, el banner, el pie de página y como ícono de la pestaña. Ideal: imagen cuadrada.</p>
+          <div class="imgone" data-img="tienda.logo" data-max="800" data-png data-round data-req></div>
+        </div>
+        <div class="card"><h3>Paleta de colores</h3><p class="d">Elige una paleta lista o ajusta cada color a tu gusto.</p>
+          <div class="temas" id="temas"></div>
+          <div class="colores">
+            <label class="colr"><input type="color" data-k="tema.primario"><span>Principal<small>Botones y detalles</small></span></label>
+            <label class="colr"><input type="color" data-k="tema.oscuro"><span>Oscuro<small>Banner y contacto</small></span></label>
+            <label class="colr"><input type="color" data-k="tema.acento"><span>Acento<small>Brillos y etiquetas</small></span></label>
+            <label class="colr"><input type="color" data-k="tema.fondo"><span>Fondo<small>Color de la página</small></span></label>
+          </div>
+        </div>
+        <div class="card"><h3>Secciones visibles</h3><p class="d">Oculta lo que no uses.</p>
+          <div class="togs">
+            <label class="sw"><input type="checkbox" data-k="secciones.personalizada"><i></i>Diseña tu torta</label>
+            <label class="sw"><input type="checkbox" data-k="secciones.nosotros"><i></i>Nosotros</label>
+            <label class="sw"><input type="checkbox" data-k="secciones.testimonios"><i></i>Testimonios</label>
+            <label class="sw"><input type="checkbox" data-k="secciones.faq"><i></i>Preguntas frecuentes</label>
+            <label class="sw"><input type="checkbox" data-k="secciones.anilloLogo"><i></i>Texto giratorio del logo</label>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <aside class="prev hidden" id="prev">
+    <div class="ptop"><b>Vista previa</b>
+      <div class="seg" id="pSeg"><button data-m="movil" class="on">📱 Móvil</button><button data-m="pc">💻 PC</button></div>
+      <button class="btn s" id="pCerrar">✕</button>
+    </div>
+    <div class="pfbox" id="pfBox"><iframe id="pf" title="Vista previa"></iframe></div>
+  </aside>
+</div>
+
+<!-- Editor de producto -->
+<div class="modal hidden" id="modal">
+  <div class="mbox">
+    <div class="mh"><h3 id="mT">Editar torta</h3><button class="ib" id="mX">✕</button></div>
+    <div class="mb">
+      <div class="g2">
+        <label class="f">Nombre<input id="mNombre" placeholder="Torta Tres Leches"></label>
+        <label class="f">Categoría<input id="mCat" list="cats" placeholder="Clásicas, Postres…"><datalist id="cats"></datalist></label>
+      </div>
+      <label class="f">Descripción<textarea id="mDesc" rows="3" placeholder="Qué la hace especial: bizcocho, relleno, cobertura…"></textarea></label>
+      <div style="display:flex;gap:24px;flex-wrap:wrap;margin-bottom:6px">
+        <label class="sw"><input type="checkbox" id="mDisp"><i></i>Disponible</label>
+        <label class="sw"><input type="checkbox" id="mDest"><i></i>Marcar como Favorito ★</label>
+      </div>
+      <div class="sep"></div>
+      <span class="lbl">Fotos <small class="mut" style="font-weight:500">— la primera es la principal. Puedes arrastrar fotos aquí.</small></span>
+      <div class="gal" id="mGal"></div>
+      <div class="sep"></div>
+      <span class="lbl">Tamaños y precios <small class="mut" style="font-weight:500">— en pesos chilenos. Precio 0 = «Consultar precio»</small></span>
+      <div class="sizes" id="mSizes"></div>
+      <button class="btn s" id="mAddSize">＋ Agregar tamaño</button>
+      <div class="sep"></div>
+      <span class="lbl">Ilustración <small class="mut" style="font-weight:500">— se muestra mientras el producto no tenga fotos</small></span>
+      <div class="ilus"><div class="pv" id="mPv"></div><input type="color" id="mC0" title="Bizcocho"><input type="color" id="mC1" title="Crema"><input type="color" id="mC2" title="Decoración"></div>
+    </div>
+    <div class="mf"><button class="btn" id="mCancel">Cancelar</button><button class="btn p" id="mSave">Guardar torta</button></div>
+  </div>
+</div>
+
+<div class="modal hidden" id="confirm"><div class="cbox"><div style="font-size:2.4rem">🤔</div><p id="cMsg"></p><div><button class="btn" id="cNo">Cancelar</button><button class="btn p" id="cSi">Sí</button></div></div></div>
+<div class="modal hidden" id="pubOv"><div class="pubbox"><div class="spin" id="pubSpin"></div><h3 id="pubT">Publicando…</h3><p class="mut" id="pubM"></p><div class="bar"><i id="pubBar"></i></div><div id="pubFin" class="hidden" style="margin-top:18px;display:flex;gap:8px;justify-content:center"></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const CONFIG = { owner: "gjsemprunc-code", repo: "Magia-de-Sabores", branch: "main" };
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const HEX = /^#[0-9a-f]{6}$/i;
+const fmt = n => "$" + Math.round(Number(n) || 0).toLocaleString("es-CL");
+const getP = (o, p) => p.split(".").reduce((a, k) => a == null ? a : a[k], o);
+const setP = (o, p, v) => { const ks = p.split("."); let a = o; ks.slice(0, -1).forEach(k => { if (a[k] == null || typeof a[k] !== "object") a[k] = {}; a = a[k]; }); a[ks.at(-1)] = v; };
+const store = { get: k => { try { return localStorage.getItem(k); } catch(e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch(e) {} }, del: k => { try { localStorage.removeItem(k); } catch(e) {} } };
+
+let S = null, D = null, sha = null, original = "", sec = "resumen";
+const TITULOS = { resumen:"Inicio", banner:"Banner principal", productos:"Productos", personalizada:"Torta personalizada", nosotros:"Nosotros", testimonios:"Testimonios", faq:"Preguntas frecuentes", tienda:"Contacto y horario", pagos:"Formas de pago", apariencia:"Logo y colores" };
+const ANCLA = { resumen:"inicio", banner:"inicio", productos:"catalogo", personalizada:"personalizada", nosotros:"nosotros", testimonios:"testimonios", faq:"faq", tienda:"contacto", pagos:"como", apariencia:"inicio" };
+const TEMAS = [
+  {n:"Magia rosa", primario:"#e2187a", oscuro:"#1c0d17", acento:"#ffc94d", fondo:"#fff7fb"},
+  {n:"Frambuesa", primario:"#d6264f", oscuro:"#210a10", acento:"#ffb86b", fondo:"#fff7f5"},
+  {n:"Lavanda", primario:"#8b5cf6", oscuro:"#160f2b", acento:"#f9a8d4", fondo:"#faf7ff"},
+  {n:"Menta", primario:"#0f9f7a", oscuro:"#0b1f1a", acento:"#ffd166", fondo:"#f4fbf8"},
+  {n:"Chocolate", primario:"#b5651d", oscuro:"#22140c", acento:"#f4c27a", fondo:"#fdf8f3"},
+  {n:"Cielo", primario:"#0ea5e9", oscuro:"#0b1726", acento:"#ffcf5a", fondo:"#f5fbff"}
+];
+
+/* ---------- Ilustración ---------- */
+function cake(c = []){
+  const [a = "#f9c6dc", b = "#ffffff", d = "#e2187a"] = c.map(x => HEX.test(x) ? x : undefined);
+  return `<svg viewBox="0 0 200 190"><rect x="32" y="96" width="136" height="70" rx="14" fill="${a}"/><rect x="32" y="126" width="136" height="9" fill="${b}" opacity=".85"/><ellipse cx="100" cy="96" rx="68" ry="15" fill="${b}"/><rect x="56" y="52" width="88" height="46" rx="12" fill="${a}"/><ellipse cx="100" cy="53" rx="44" ry="10" fill="${b}"/><rect x="96" y="22" width="8" height="26" rx="3" fill="${d}"/><path d="M100 6c6 7 6 13 0 16-6-3-6-9 0-16z" fill="#ffc94d"/><circle cx="68" cy="112" r="4.5" fill="${d}"/><circle cx="100" cy="116" r="4.5" fill="${d}"/><circle cx="132" cy="112" r="4.5" fill="${d}"/></svg>`;
+}
+
+/* ---------- GitHub ---------- */
+const api = (path, opt = {}) => fetch(`https://api.github.com/repos/${S.owner}/${S.repo}${path}`, {
+  ...opt, cache: "no-store", headers: { "Authorization": `Bearer ${S.token}`, "Accept": "application/vnd.github+json", ...(opt.headers || {}) }
+});
+const raw = p => `https://raw.githubusercontent.com/${S.owner}/${S.repo}/${S.branch}/${p}`;
+const verSrc = s => !s ? "" : /^(data:|https?:)/.test(s) ? s : S ? raw(s) : s;
+// Si la copia "raw" aún no existe, usar la del sitio publicado
+document.addEventListener("error", e => {
+  const im = e.target;
+  if (im.tagName === "IMG" && S && im.src.startsWith(raw("")) && !im.dataset.fb) { im.dataset.fb = 1; im.src = im.src.slice(raw("").length); }
+}, true);
+function b64enc(str){ const by = new TextEncoder().encode(str); let bin = ""; for (let i = 0; i < by.length; i += 0x8000) bin += String.fromCharCode(...by.subarray(i, i + 0x8000)); return btoa(bin); }
+function b64dec(b){ const bin = atob(b.replace(/\s/g, "")); return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))); }
+async function putFile(path, content, message, fsha){
+  const body = { message, content, branch: S.branch }; if (fsha) body.sha = fsha;
+  const r = await api(`/contents/${path}`, { method: "PUT", body: JSON.stringify(body) });
+  if (r.status === 409 || (r.status === 422 && fsha)) throw new Error("conflicto");
+  if (!r.ok) {
+    if (r.status === 401) throw new Error("la clave no es válida o venció. Cierra sesión y entra con una clave nueva.");
+    if (r.status === 403 || r.status === 404) throw new Error("la clave no tiene permiso de escritura (Contents: Read and write).");
+    throw new Error(`GitHub respondió ${r.status}`);
+  }
+  return r.json();
+}
+async function cargarDatos(){
+  const r = await api(`/contents/datos.json?ref=${encodeURIComponent(S.branch)}`);
+  if (!r.ok) throw new Error(r.status === 404 ? "No encontré datos.json en el repositorio." : `No se pudieron leer los datos (${r.status}).`);
+  const j = await r.json(); sha = j.sha; D = JSON.parse(b64dec(j.content)); normalizar(); original = JSON.stringify(D);
+}
+function normalizar(){
+  D.tienda ||= {}; D.tema ||= {}; D.banner ||= {}; D.nosotros ||= {}; D.personalizada ||= {};
+  D.secciones = { personalizada:true, nosotros:true, testimonios:true, faq:true, anilloLogo:true, ...(D.secciones || {}) };
+  ["pagos","productos","testimonios","faq","marquesina"].forEach(k => { if (!Array.isArray(D[k])) D[k] = []; });
+  if (!Array.isArray(D.banner.fondos)) D.banner.fondos = [];
+  if (!Array.isArray(D.banner.stats)) D.banner.stats = [];
+  ["ocasiones","sabores","rellenos","coberturas"].forEach(k => { if (!Array.isArray(D.personalizada[k])) D.personalizada[k] = []; });
+  if (!Array.isArray(D.tienda.dias)) D.tienda.dias = [1,2,3,4,5,6];
+  D.productos.forEach(p => { if (!Array.isArray(p.imagenes)) p.imagenes = p.imagen ? [p.imagen] : []; delete p.imagen; if (!Array.isArray(p.tamanos)) p.tamanos = []; });
+}
+
+/* ---------- Acceso ---------- */
+function autodetectar(){
+  const m = location.hostname.match(/^([^.]+)\.github\.io$/i), seg = location.pathname.split("/").filter(Boolean);
+  return { owner: m ? m[1] : CONFIG.owner, repo: m && seg.length && !seg[0].endsWith(".html") ? seg[0] : CONFIG.repo };
+}
+function prellenar(){
+  fetch("datos.json?v=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.json() : null).then(d => {
+    if (!d) return; if (d.tienda?.logo) $("#lLogo").src = d.tienda.logo; if (d.tienda?.nombre) $("#lNombre").textContent = d.tienda.nombre;
+    if (HEX.test(d.tema?.primario || "")) document.documentElement.style.setProperty("--p", d.tema.primario);
+  }).catch(() => {});
+  const saved = JSON.parse(store.get("mds_admin") || "null"), a = autodetectar();
+  $("#lOwner").value = saved?.owner || a.owner; $("#lRepo").value = saved?.repo || a.repo; $("#lBranch").value = saved?.branch || CONFIG.branch;
+  if (saved?.token) { $("#lToken").value = saved.token; entrar(); }
+}
+async function entrar(){
+  const err = $("#lErr"); err.classList.add("hidden");
+  S = { owner: $("#lOwner").value.trim(), repo: $("#lRepo").value.trim(), branch: $("#lBranch").value.trim() || "main", token: $("#lToken").value.trim() };
+  if (!S.owner || !S.repo || !S.token) { err.textContent = "Pega tu clave de acceso para entrar."; err.classList.remove("hidden"); return; }
+  const btn = $("#lBtn"); btn.disabled = true; btn.textContent = "Entrando…";
+  try {
+    const r = await api("");
+    if (r.status === 401) throw new Error("La clave no es válida o venció.");
+    if (r.status === 404) throw new Error("No encontré el repositorio o la clave no tiene acceso a él.");
+    if (!r.ok) throw new Error(`GitHub respondió ${r.status}.`);
+    const repo = await r.json();
+    if (repo.permissions && !repo.permissions.push) throw new Error("La clave no tiene permiso de escritura (Contents: Read and write).");
+    await cargarDatos();
+    if ($("#lRem").checked) store.set("mds_admin", JSON.stringify(S)); else store.del("mds_admin");
+    $("#login").classList.add("hidden"); $("#app").classList.remove("hidden");
+    renderTodo(); actualizarEstado();
+  } catch(e) {
+    err.textContent = e.message || "No se pudo entrar."; err.classList.remove("hidden"); store.del("mds_admin");
+  } finally { btn.disabled = false; btn.textContent = "Entrar al panel"; }
+}
+$("#lBtn").onclick = entrar;
+$("#lToken").addEventListener("keydown", e => { if (e.key === "Enter") entrar(); });
+$("#sSalir").onclick = () => preguntar(hayCambios() ? "Tienes cambios sin publicar. ¿Cerrar sesión igual?" : "¿Cerrar sesión en este dispositivo?", () => { store.del("mds_admin"); D = null; location.reload(); }, "Cerrar sesión");
+
+/* ---------- Navegación ---------- */
+function ir(s){
+  sec = s;
+  $$("#snav button").forEach(b => b.classList.toggle("on", b.dataset.s === s));
+  $$(".sec").forEach(x => x.classList.toggle("on", x.dataset.sec === s));
+  $("#secT").textContent = TITULOS[s];
+  $("#side").classList.remove("on");
+  if (s === "resumen") renderResumen();
+  window.scrollTo({top: 0});
+  enviarPrev(true);
+}
+$("#snav").addEventListener("click", e => { const b = e.target.closest("[data-s]"); if (b) ir(b.dataset.s); });
+$("#menuB").onclick = () => $("#side").classList.toggle("on");
+document.addEventListener("click", e => { const g = e.target.closest("[data-go]"); if (!g) return; ir(g.dataset.go); if (g.dataset.new) abrirEditor(null); });
+
+/* ---------- Render ---------- */
+function renderTodo(){
+  aplicarMarca();
+  $$("[data-k]").forEach(el => {
+    const v = getP(D, el.dataset.k);
+    if (el.type === "checkbox") el.checked = v !== false;
+    else if (el.type === "color") el.value = HEX.test(v || "") ? v : "#e2187a";
+    else el.value = v ?? "";
+  });
+  Object.keys(LISTS).forEach(renderList);
+  $$("[data-chips]").forEach(el => renderChips(el.dataset.chips));
+  $$("[data-img]").forEach(imgWidget);
+  galeria($("#galBanner"), D.banner.fondos, cambio, 1920, "Primera");
+  renderProductos(); renderTemas(); renderDias(); waHint(); renderResumen();
+}
+function aplicarMarca(){
+  const logo = verSrc(D.tienda.logo || "img/logo.jpg");
+  ["#sLogo","#rLogo"].forEach(s => $(s).src = logo);
+  $("#sNombre").textContent = D.tienda.nombre || "Mi tienda";
+  if (HEX.test(D.tema.primario || "")) document.documentElement.style.setProperty("--p", D.tema.primario);
+  const url = `https://${S.owner.toLowerCase()}.github.io/${S.repo}/`;
+  $("#rUrl").href = $("#sVer").href = url; $("#rUrl").textContent = url.replace("https://", "");
+}
+function renderResumen(){
+  if (!D) return;
+  const P = D.productos, sinFoto = P.filter(p => !p.imagenes.length).length, sinPrecio = P.filter(p => !p.tamanos.some(t => Number(t.precio) > 0)).length;
+  const cats = new Set(P.map(p => p.categoria).filter(Boolean)).size, nf = P.reduce((a, p) => a + p.imagenes.length, 0);
+  $("#kpis").innerHTML = [[P.length, "Productos"], [P.filter(p => p.disponible !== false).length, "Disponibles"], [cats, "Categorías"], [nf, "Fotos"]].map(([n, t]) => `<div class="kpi"><b>${n}</b><span>${t}</span></div>`).join("");
+  const tareas = [
+    [!sinFoto, "📷", "Sube fotos de tus productos", sinFoto ? `${sinFoto} sin foto` : "Listo", "productos"],
+    [!sinPrecio, "💲", "Agrega los precios", sinPrecio ? `${sinPrecio} sin precio` : "Listo", "productos"],
+    [!!D.tienda.instagram, "📸", "Conecta tu Instagram", D.tienda.instagram ? "Listo" : "Pendiente", "tienda"],
+    [D.banner.fondos.length > 0, "✨", "Pon una foto de fondo en el banner", D.banner.fondos.length ? "Listo" : "Opcional", "banner"],
+    [!!D.nosotros.foto, "💗", "Agrega tu foto en «Nosotros»", D.nosotros.foto ? "Listo" : "Opcional", "nosotros"],
+    [D.testimonios.some(t => t.texto), "⭐", "Suma testimonios de clientes", D.testimonios.length ? "Listo" : "Pendiente", "testimonios"],
+    [D.tienda.ciudad && D.tienda.ciudad !== "Chile", "📍", "Indica tu ciudad o comuna", D.tienda.ciudad && D.tienda.ciudad !== "Chile" ? "Listo" : "Pendiente", "tienda"]
+  ];
+  $("#todo").innerHTML = tareas.map(([ok, i, t, e, s]) => `<button class="${ok ? "ok" : ""}" data-go="${s}"><i>${ok ? "✅" : i}</i><span>${t}</span><em>${e}</em></button>`).join("");
+}
+
+/* ---------- Cambios ---------- */
+const hayCambios = () => D && JSON.stringify(D) !== original;
+function actualizarEstado(){
+  const c = hayCambios();
+  $("#estado").textContent = c ? "Cambios sin publicar" : "Todo publicado";
+  $("#estado").classList.toggle("pend", c);
+  $("#bPub").disabled = $("#bDesc").disabled = !c;
+  $("#bPub").classList.toggle("glow", c);
+}
+function cambio(){ actualizarEstado(); enviarPrev(); }
+$("#content").addEventListener("input", e => {
+  const el = e.target;
+  if (el.dataset.k) {
+    let v = el.type === "checkbox" ? el.checked : el.value;
+    if (el.dataset.t === "num") v = Number(v) || 0;
+    setP(D, el.dataset.k, v);
+    if (el.type === "checkbox") $$(`[data-k="${el.dataset.k}"]`).forEach(o => { if (o !== el) o.checked = v; });
+    if (el.dataset.k.startsWith("tema.")) { renderTemas(); aplicarMarca(); }
+    if (el.dataset.k === "tienda.whatsapp") waHint();
+    if (el.dataset.k === "tienda.nombre") aplicarMarca();
+    cambio();
+  } else if (el.dataset.li) {
+    const L = LISTS[el.dataset.li], arr = getP(D, L.path);
+    if (L.str) arr[+el.dataset.i] = el.value;
+    else arr[+el.dataset.i][el.dataset.f] = el.dataset.t === "num" ? Number(el.value) : el.value;
+    cambio();
+  }
+});
+function waHint(){
+  const n = String(D.tienda.whatsapp || "").replace(/\D/g, ""), h = $("#waHint");
+  if (/^569\d{8}$/.test(n)) { h.className = "hint ok"; h.innerHTML = `✓ Número válido: +56 9 ${n.slice(3,7)} ${n.slice(7)} · <a href="https://wa.me/${n}" target="_blank" rel="noopener">Probar enlace</a>`; }
+  else if (n.length >= 10) { h.className = "hint"; h.innerHTML = `Se usará +${n}. <a href="https://wa.me/${n}" target="_blank" rel="noopener">Probar enlace</a>`; }
+  else { h.className = "hint bad"; h.textContent = "Escribe el número completo con código de país (en Chile: 56 9 y los 8 dígitos)."; }
+}
+
+/* ---------- Listas genéricas ---------- */
+const LISTS = {
+  stats: { path:"banner.stats", cols:"140px 1fr auto", fields:[{k:"n", ph:"+500"}, {k:"t", ph:"Clientes felices"}], nuevo:() => ({n:"", t:""}) },
+  pagos: { path:"pagos", cols:"70px 1fr 1.4fr auto", fields:[{k:"icono", ph:"💳"}, {k:"nombre", ph:"Nombre"}, {k:"detalle", ph:"Detalle"}], nuevo:() => ({icono:"💳", nombre:"", detalle:""}) },
+  testimonios: { path:"testimonios", cols:"1fr 120px auto", fields:[{k:"nombre", ph:"Nombre del cliente"}, {k:"estrellas", type:"stars"}, {k:"texto", type:"area", ph:"Lo que dijo…", full:true}], nuevo:() => ({nombre:"", estrellas:5, texto:""}) },
+  faq: { path:"faq", cols:"1fr auto", fields:[{k:"p", ph:"Pregunta"}, {k:"r", type:"area", ph:"Respuesta", full:true}], nuevo:() => ({p:"", r:""}) }
+};
+function campo(name, i, f, v){
+  const at = `data-li="${name}" data-i="${i}" data-f="${f.k}"`, st = f.full ? ` style="grid-column:1/-1;grid-row:2"` : "";
+  if (f.type === "area") return `<textarea ${at} placeholder="${esc(f.ph)}"${st}>${esc(v)}</textarea>`;
+  if (f.type === "stars") return `<select ${at} data-t="num">${[5,4,3,2,1].map(n => `<option value="${n}" ${Number(v || 5) === n ? "selected" : ""}>${"★".repeat(n)}</option>`).join("")}</select>`;
+  return `<input ${at} value="${esc(v)}" placeholder="${esc(f.ph)}">`;
+}
+function renderList(name){
+  const L = LISTS[name], el = document.querySelector(`[data-list="${name}"]`), arr = getP(D, L.path) || [];
+  if (!el) return;
+  el.innerHTML = arr.map((it, i) => {
+    const normales = L.fields.filter(f => !f.full).map(f => campo(name, i, f, it[f.k])).join("");
+    const full = L.fields.filter(f => f.full).map(f => campo(name, i, f, it[f.k])).join("");
+    return `<div class="lrow" style="grid-template-columns:${L.cols}">${normales}<div class="lacts"><button data-lmv="${name}" data-i="${i}" data-d="-1" ${i === 0 ? "disabled" : ""} title="Subir">↑</button><button data-lmv="${name}" data-i="${i}" data-d="1" ${i === arr.length - 1 ? "disabled" : ""} title="Bajar">↓</button><button class="del" data-ldel="${name}" data-i="${i}" title="Eliminar">✕</button></div>${full}</div>`;
+  }).join("") || `<p class="mut">Aún no hay elementos.</p>`;
+}
+$("#content").addEventListener("click", e => {
+  const add = e.target.closest("[data-ladd]"), mv = e.target.closest("[data-lmv]"), del = e.target.closest("[data-ldel]");
+  if (add) { const L = LISTS[add.dataset.ladd]; getP(D, L.path).push(L.nuevo()); renderList(add.dataset.ladd); cambio(); const ins = document.querySelectorAll(`[data-list="${add.dataset.ladd}"] .lrow`); ins[ins.length - 1]?.querySelector("input,textarea")?.focus(); }
+  if (mv) { const L = LISTS[mv.dataset.lmv], arr = getP(D, L.path), i = +mv.dataset.i, j = i + +mv.dataset.d; [arr[i], arr[j]] = [arr[j], arr[i]]; renderList(mv.dataset.lmv); cambio(); }
+  if (del) { const L = LISTS[del.dataset.ldel]; preguntar("¿Eliminar este elemento?", () => { getP(D, L.path).splice(+del.dataset.i, 1); renderList(del.dataset.ldel); cambio(); }, "Eliminar"); }
+  const cx = e.target.closest("[data-chipx]"); if (cx) { const arr = getP(D, cx.dataset.chipx); arr.splice(+cx.dataset.i, 1); renderChips(cx.dataset.chipx); cambio(); }
+  const cb = e.target.closest("[data-chipbtn]"); if (cb) agregarChip(cb.dataset.chipbtn);
+});
+
+/* ---------- Chips (listas de palabras) ---------- */
+function renderChips(path){
+  const arr = getP(D, path) || [];
+  document.querySelector(`[data-chips="${path}"]`).innerHTML = arr.map((x, i) => `<span>${esc(x)}<button data-chipx="${path}" data-i="${i}" title="Quitar">✕</button></span>`).join("") || `<p class="mut" style="font-size:.88rem">Sin elementos.</p>`;
+}
+function agregarChip(path){
+  const inp = document.querySelector(`[data-chipadd="${path}"]`), v = inp.value.trim(); if (!v) return;
+  let arr = getP(D, path); if (!Array.isArray(arr)) { arr = []; setP(D, path, arr); }
+  arr.push(v); inp.value = ""; renderChips(path); cambio(); inp.focus();
+}
+$("#content").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.dataset.chipadd) { e.preventDefault(); agregarChip(e.target.dataset.chipadd); } });
+
+/* ---------- Imágenes ---------- */
+function reducir(file, max, q, tipo = "image/jpeg"){
+  return new Promise((ok, no) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, max / Math.max(img.width, img.height));
+      const cv = document.createElement("canvas"); cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
+      const cx = cv.getContext("2d");
+      if (tipo === "image/jpeg") { cx.fillStyle = "#fff"; cx.fillRect(0, 0, cv.width, cv.height); }
+      cx.drawImage(img, 0, 0, cv.width, cv.height);
+      URL.revokeObjectURL(url); ok(cv.toDataURL(tipo, q));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); no(); };
+    img.src = url;
+  });
+}
+function imgWidget(el){
+  const path = el.dataset.img, v = getP(D, path) || "";
+  const cls = "imgbox" + (el.dataset.round !== undefined ? " round" : "");
+  el.innerHTML = `<div class="${cls}">${v ? `<img src="${esc(verSrc(v))}" alt="">` : "Sin imagen"}</div>
+    <div class="imgacts"><label class="btn s p" style="cursor:pointer">📷 ${v ? "Cambiar" : "Subir"} imagen<input type="file" accept="image/*" hidden></label>${v && el.dataset.req === undefined ? `<button class="btn s" data-quitar>Quitar</button>` : ""}</div>`;
+  el.querySelector("input").onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try {
+      const png = el.dataset.png !== undefined && /png|webp|gif/.test(f.type);
+      setP(D, path, await reducir(f, +el.dataset.max || 1200, .86, png ? "image/png" : "image/jpeg"));
+      imgWidget(el); if (path === "tienda.logo") aplicarMarca(); cambio(); toast("Imagen lista. Recuerda publicar.");
+    } catch(err) { toast("No se pudo leer esa imagen"); }
+  };
+  const q = el.querySelector("[data-quitar]");
+  if (q) q.onclick = () => { setP(D, path, ""); imgWidget(el); cambio(); };
+}
+function galeria(el, arr, onChange, max, etiqueta = "Principal"){
+  const pintar = () => {
+    el.innerHTML = arr.map((s, i) => `<div class="ft ${i === 0 ? "pri" : ""}"><img src="${esc(verSrc(s))}" alt="">${i === 0 ? `<span class="tag">${etiqueta}</span>` : ""}
+      <div class="ftacts"><button data-gl="${i}" ${i === 0 ? "disabled" : ""} title="Mover a la izquierda">◀</button><button data-gx="${i}" title="Quitar">🗑</button><button data-gr="${i}" ${i === arr.length - 1 ? "disabled" : ""} title="Mover a la derecha">▶</button></div></div>`).join("")
+      + `<label class="ftadd"><input type="file" accept="image/*" multiple hidden><b>＋</b><span>Agregar fotos</span></label>`;
+    el.querySelector("input").onchange = e => { const fs = [...e.target.files]; e.target.value = ""; subir(fs); };
+  };
+  const subir = async fs => {
+    fs = fs.filter(f => f.type.startsWith("image/")); if (!fs.length) return;
+    let ok = 0;
+    for (const f of fs) { try { arr.push(await reducir(f, max, .82)); ok++; pintar(); } catch(e) { toast("No se pudo leer una imagen"); } }
+    if (ok) { onChange(); toast(`${ok} foto${ok > 1 ? "s" : ""} agregada${ok > 1 ? "s" : ""}`); }
+  };
+  el.onclick = e => {
+    const l = e.target.closest("[data-gl]"), r = e.target.closest("[data-gr]"), x = e.target.closest("[data-gx]");
+    if (l) { const i = +l.dataset.gl; [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]]; }
+    else if (r) { const i = +r.dataset.gr; [arr[i + 1], arr[i]] = [arr[i], arr[i + 1]]; }
+    else if (x) arr.splice(+x.dataset.gx, 1);
+    else return;
+    pintar(); onChange();
+  };
+  el.ondragover = e => { e.preventDefault(); el.classList.add("drag"); };
+  el.ondragleave = () => el.classList.remove("drag");
+  el.ondrop = e => { e.preventDefault(); el.classList.remove("drag"); subir([...e.dataTransfer.files]); };
+  pintar();
+}
+
+/* ---------- Productos ---------- */
+function renderProductos(){
+  const q = $("#pBuscar").value.trim().toLowerCase();
+  const lista = D.productos.map((p, i) => ({p, i})).filter(({p}) => !q || `${p.nombre} ${p.categoria}`.toLowerCase().includes(q));
+  $("#pLista").innerHTML = lista.map(({p, i}) => {
+    const f = p.imagenes[0], pr = p.tamanos.map(t => Number(t.precio)).filter(n => n > 0);
+    const rango = pr.length ? (Math.min(...pr) === Math.max(...pr) ? fmt(pr[0]) : `${fmt(Math.min(...pr))} – ${fmt(Math.max(...pr))}`) : "Consultar precio";
+    return `<div class="pc ${p.disponible === false ? "off" : ""}">
+      <div class="pcimg">${f ? `<img src="${esc(verSrc(f))}" alt="" loading="lazy">` : cake(p.colores)}${p.imagenes.length > 1 ? `<span class="nf">📷 ${p.imagenes.length}</span>` : ""}</div>
+      <div class="pcb"><small>${esc(p.categoria || "Sin categoría")}</small><b>${esc(p.nombre)}</b><span class="rg">${rango} · ${p.tamanos.length} tamaño${p.tamanos.length === 1 ? "" : "s"}</span>
+        <div class="pctog"><label class="sw"><input type="checkbox" data-pdisp="${i}" ${p.disponible !== false ? "checked" : ""}><i></i>Disponible</label><button class="star ${p.destacado ? "on" : ""}" data-pstar="${i}" title="Favorito">★</button></div></div>
+      <div class="pcacts"><button class="btn s p" data-pedit="${i}">✏️ Editar</button><button class="ib" data-pmv="${i}" data-d="-1" ${i === 0 ? "disabled" : ""} title="Subir">↑</button><button class="ib" data-pmv="${i}" data-d="1" ${i === D.productos.length - 1 ? "disabled" : ""} title="Bajar">↓</button><button class="ib" data-pdup="${i}" title="Duplicar">⧉</button><button class="ib del" data-pdel="${i}" title="Eliminar">🗑</button></div>
+    </div>`;
+  }).join("") || `<div class="card" style="text-align:center"><p class="mut">${q ? "Nada coincide con la búsqueda." : "Aún no hay productos."}</p></div>`;
+}
+$("#pBuscar").oninput = renderProductos;
+$("#pNuevo").onclick = () => abrirEditor(null);
+$("#pLista").addEventListener("change", e => { const c = e.target.closest("[data-pdisp]"); if (!c) return; D.productos[+c.dataset.pdisp].disponible = c.checked; renderProductos(); cambio(); });
+$("#pLista").addEventListener("click", e => {
+  const g = (a) => e.target.closest(`[${a}]`);
+  let b;
+  if (b = g("data-pedit")) abrirEditor(+b.dataset.pedit);
+  else if (b = g("data-pstar")) { const p = D.productos[+b.dataset.pstar]; p.destacado = !p.destacado; renderProductos(); cambio(); }
+  else if (b = g("data-pmv")) { const i = +b.dataset.pmv, j = i + +b.dataset.d, a = D.productos; [a[i], a[j]] = [a[j], a[i]]; renderProductos(); cambio(); }
+  else if (b = g("data-pdup")) { const i = +b.dataset.pdup, c = JSON.parse(JSON.stringify(D.productos[i])); c.id = "p" + Date.now().toString(36); c.nombre += " (copia)"; D.productos.splice(i + 1, 0, c); renderProductos(); cambio(); toast("Producto duplicado"); }
+  else if (b = g("data-pdel")) { const i = +b.dataset.pdel; preguntar(`¿Eliminar «${D.productos[i].nombre}»?`, () => { D.productos.splice(i, 1); renderProductos(); cambio(); toast("Producto eliminado"); }, "Eliminar"); }
+});
+
+let editI = null, mSizes = [], mFotos = [];
+function abrirEditor(i){
+  editI = i;
+  const p = i == null ? { nombre:"", categoria:"", descripcion:"", disponible:true, destacado:false, tamanos:[{nombre:"15 personas", precio:""}], imagenes:[], colores:["#f9c6dc","#ffffff", D.tema.primario || "#e2187a"] } : D.productos[i];
+  $("#mT").textContent = i == null ? "Nueva torta" : "Editar torta";
+  $("#mNombre").value = p.nombre; $("#mCat").value = p.categoria || ""; $("#mDesc").value = p.descripcion || "";
+  $("#mDisp").checked = p.disponible !== false; $("#mDest").checked = !!p.destacado;
+  const c = p.colores || []; ["#mC0","#mC1","#mC2"].forEach((s, k) => $(s).value = HEX.test(c[k] || "") ? c[k] : ["#f9c6dc","#ffffff","#e2187a"][k]);
+  $("#cats").innerHTML = [...new Set(D.productos.map(x => x.categoria).filter(Boolean))].map(x => `<option value="${esc(x)}">`).join("");
+  mSizes = p.tamanos.map(s => ({...s})); mFotos = [...p.imagenes];
+  renderSizes(); galeria($("#mGal"), mFotos, () => {}, 1400); pv();
+  $("#modal").classList.remove("hidden");
+  setTimeout(() => $("#mNombre").focus(), 60);
+}
+const pv = () => $("#mPv").innerHTML = cake([$("#mC0").value, $("#mC1").value, $("#mC2").value]);
+["#mC0","#mC1","#mC2"].forEach(s => $(s).oninput = pv);
+function renderSizes(){
+  $("#mSizes").innerHTML = mSizes.map((s, i) => `<div class="size"><input data-si="${i}" data-f="nombre" value="${esc(s.nombre)}" placeholder="Tamaño (15 personas, Caja de 6…)"><div class="precio"><input data-si="${i}" data-f="precio" value="${esc(s.precio)}" type="number" min="0" step="10" placeholder="0"></div><button class="ib del" data-sdel="${i}" title="Quitar">✕</button></div>`).join("");
+}
+$("#mSizes").addEventListener("input", e => { const el = e.target.closest("[data-si]"); if (el) mSizes[+el.dataset.si][el.dataset.f] = el.value; });
+$("#mSizes").addEventListener("click", e => { const b = e.target.closest("[data-sdel]"); if (b) { mSizes.splice(+b.dataset.sdel, 1); renderSizes(); } });
+$("#mAddSize").onclick = () => { mSizes.push({nombre:"", precio:""}); renderSizes(); $$("#mSizes [data-f=nombre]").at(-1).focus(); };
+const cerrarModal = () => $("#modal").classList.add("hidden");
+$("#mCancel").onclick = $("#mX").onclick = cerrarModal;
+$("#mSave").onclick = () => {
+  const nombre = $("#mNombre").value.trim();
+  const tamanos = mSizes.filter(s => String(s.nombre).trim()).map(s => ({ nombre: String(s.nombre).trim(), precio: Math.max(0, Math.round(Number(s.precio) || 0)) }));
+  if (!nombre) return toast("Escribe el nombre de la torta");
+  if (!tamanos.length) return toast("Agrega al menos un tamaño (precio 0 = «Consultar»)");
+  const base = editI == null ? { id: "p" + Date.now().toString(36) } : D.productos[editI];
+  const datos = { ...base, nombre, categoria: $("#mCat").value.trim(), descripcion: $("#mDesc").value.trim(), disponible: $("#mDisp").checked, destacado: $("#mDest").checked, tamanos, imagenes: [...mFotos], colores: [$("#mC0").value, $("#mC1").value, $("#mC2").value] };
+  if (editI == null) D.productos.push(datos); else D.productos[editI] = datos;
+  cerrarModal(); renderProductos(); cambio(); toast("Torta guardada. Recuerda publicar los cambios.");
+};
+
+/* ---------- Apariencia ---------- */
+function renderTemas(){
+  $("#temas").innerHTML = TEMAS.map((t, i) => {
+    const on = ["primario","oscuro","acento","fondo"].every(k => (D.tema[k] || "").toLowerCase() === t[k]);
+    return `<button class="tema ${on ? "on" : ""}" data-tema="${i}"><div class="sw4">${["oscuro","primario","acento","fondo"].map(k => `<span style="background:${t[k]}"></span>`).join("")}</div><b>${t.n}</b></button>`;
+  }).join("");
+}
+$("#temas").addEventListener("click", e => {
+  const b = e.target.closest("[data-tema]"); if (!b) return;
+  const t = TEMAS[+b.dataset.tema]; ["primario","oscuro","acento","fondo"].forEach(k => D.tema[k] = t[k]);
+  $$('[data-k^="tema."]').forEach(el => el.value = getP(D, el.dataset.k));
+  renderTemas(); aplicarMarca(); cambio();
+});
+const DIAS = [[1,"L"],[2,"M"],[3,"X"],[4,"J"],[5,"V"],[6,"S"],[0,"D"]];
+function renderDias(){ $("#dias").innerHTML = DIAS.map(([n, l]) => `<button data-dia="${n}" class="${D.tienda.dias.includes(n) ? "on" : ""}">${l}</button>`).join(""); }
+$("#dias").addEventListener("click", e => {
+  const b = e.target.closest("[data-dia]"); if (!b) return;
+  const n = +b.dataset.dia, d = D.tienda.dias, k = d.indexOf(n);
+  if (k >= 0) d.splice(k, 1); else d.push(n);
+  d.sort(); renderDias(); cambio();
+});
+
+/* ---------- Vista previa ---------- */
+let prevMode = "movil", prevTimer, prevListo = false;
+const destino = () => location.origin === "null" ? "*" : location.origin;
+function datosPrev(){
+  const c = JSON.parse(JSON.stringify(D));
+  const fix = o => { for (const k in o) { const v = o[k]; if (typeof v === "string" && /^img\//.test(v)) o[k] = raw(v); else if (v && typeof v === "object") fix(v); } };
+  fix(c); return c;
+}
+function enviarPrev(conAncla){
+  if ($("#prev").classList.contains("hidden") || !prevListo) return;
+  clearTimeout(prevTimer);
+  prevTimer = setTimeout(() => $("#pf").contentWindow.postMessage({ tipo:"md-preview", datos: datosPrev(), ir: conAncla ? ANCLA[sec] : null }, destino()), conAncla ? 0 : 250);
+}
+window.addEventListener("message", e => { if (e.data?.tipo === "md-ready" && e.source === $("#pf").contentWindow) { prevListo = true; enviarPrev(true); } });
+function ajustarPrev(){
+  const box = $("#pfBox"), f = $("#pf"), W = prevMode === "movil" ? 390 : 1280;
+  const k = Math.min(1, (box.clientWidth - (prevMode === "movil" ? 20 : 0)) / W);
+  f.style.width = W + "px"; f.style.height = (box.clientHeight / k) + "px"; f.style.transform = `translateX(-50%) scale(${k})`;
+}
+$("#bPrev").onclick = () => {
+  const p = $("#prev"), abrir = p.classList.contains("hidden");
+  p.classList.toggle("hidden", !abrir); $("#app").classList.toggle("conPrev", abrir);
+  if (abrir) { if (!$("#pf").src) { prevListo = false; $("#pf").src = "index.html?preview=1"; } ajustarPrev(); enviarPrev(true); }
+};
+$("#pCerrar").onclick = () => { $("#prev").classList.add("hidden"); $("#app").classList.remove("conPrev"); };
+$("#pSeg").addEventListener("click", e => { const b = e.target.closest("[data-m]"); if (!b) return; prevMode = b.dataset.m; $$("#pSeg button").forEach(x => x.classList.toggle("on", x === b)); ajustarPrev(); });
+addEventListener("resize", () => { if (!$("#prev").classList.contains("hidden")) ajustarPrev(); });
+
+/* ---------- Publicar ---------- */
+const contarFotos = d => d.productos.reduce((a, p) => a + (p.imagenes || []).length, 0);
+$("#bPub").onclick = () => {
+  const antes = contarFotos(JSON.parse(original)), ahora = contarFotos(D);
+  if (ahora < antes) preguntar(`Vas a quitar ${antes - ahora} foto${antes - ahora > 1 ? "s" : ""} de productos. ¿Publicar de todos modos?`, publicar, "Sí, publicar");
+  else publicar();
+};
+async function publicar(){
+  const ov = $("#pubOv"), bar = $("#pubBar");
+  $("#pubT").textContent = "Publicando…"; $("#pubM").textContent = "Preparando…"; $("#pubSpin").classList.remove("hidden"); $("#pubFin").classList.add("hidden"); bar.style.width = "0";
+  ov.classList.remove("hidden");
+  try {
+    const pend = [];
+    const buscar = (o, nombre) => {
+      for (const k in o) {
+        const v = o[k];
+        if (typeof v === "string" && v.startsWith("data:image")) pend.push({ o, k, nombre });
+        else if (v && typeof v === "object") buscar(v, v.id ? String(v.id) : (Array.isArray(o) ? nombre : (nombre ? nombre + "-" : "") + k));
+      }
+    };
+    buscar(D, "");
+    const total = pend.length + 1;
+    for (let i = 0; i < pend.length; i++) {
+      const { o, k, nombre } = pend[i], v = o[k];
+      $("#pubM").textContent = `Subiendo imagen ${i + 1} de ${pend.length}…`;
+      const ext = v.startsWith("data:image/png") ? "png" : "jpg";
+      const path = `img/${String(nombre || "foto").toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "foto"}-${Date.now()}-${i}.${ext}`;
+      await putFile(path, v.split(",")[1], "Imagen: " + path.slice(4));
+      o[k] = path;
+      bar.style.width = ((i + 1) / total * 100) + "%";
+    }
+    $("#pubM").textContent = "Guardando los datos…";
+    const res = await putFile("datos.json", b64enc(JSON.stringify(D, null, 2) + "\n"), "Actualización desde el panel", sha);
+    sha = res.content.sha; original = JSON.stringify(D);
+    bar.style.width = "100%";
+    $("#pubSpin").classList.add("hidden");
+    $("#pubT").textContent = "¡Publicado! 🎉";
+    $("#pubM").textContent = "Tu página se actualiza en 1 a 2 minutos.";
+    $("#pubFin").innerHTML = `<a class="btn" href="${esc($("#sVer").href)}" target="_blank" rel="noopener">Ver mi página</a><button class="btn p" id="pubOk">Listo</button>`;
+    $("#pubFin").classList.remove("hidden"); $("#pubOk").onclick = () => ov.classList.add("hidden");
+    renderTodo(); actualizarEstado();
+  } catch(e) {
+    $("#pubSpin").classList.add("hidden");
+    $("#pubT").textContent = "No se pudo publicar 😕";
+    $("#pubM").textContent = e.message === "conflicto" ? "Los datos se cambiaron desde otro lugar (otra pestaña o dispositivo). Anota tus cambios, presiona «Descartar» y vuelve a hacerlos." : "Error: " + e.message;
+    $("#pubFin").innerHTML = `<button class="btn p" id="pubOk">Entendido</button>`; $("#pubFin").classList.remove("hidden"); $("#pubOk").onclick = () => ov.classList.add("hidden");
+    actualizarEstado();
+  }
+}
+$("#bDesc").onclick = () => preguntar("¿Descartar todos los cambios sin publicar?", async () => {
+  try { await cargarDatos(); renderTodo(); actualizarEstado(); enviarPrev(); toast("Cambios descartados"); } catch(e) { toast(e.message); }
+}, "Sí, descartar");
+addEventListener("beforeunload", e => { if (hayCambios()) { e.preventDefault(); e.returnValue = ""; } });
+
+/* ---------- Utilidades ---------- */
+function preguntar(msg, si, txt = "Sí"){
+  $("#cMsg").textContent = msg; $("#cSi").textContent = txt; $("#confirm").classList.remove("hidden");
+  $("#cSi").onclick = () => { $("#confirm").classList.add("hidden"); si(); };
+  $("#cNo").onclick = () => $("#confirm").classList.add("hidden");
+}
+document.addEventListener("keydown", e => { if (e.key === "Escape") { if (!$("#confirm").classList.contains("hidden")) $("#confirm").classList.add("hidden"); else if (!$("#modal").classList.contains("hidden")) cerrarModal(); } });
+let tt; function toast(m){ const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 2600); }
+
+prellenar();
+</script>
+</body>
+</html>
