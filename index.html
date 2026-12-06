@@ -538,6 +538,7 @@ footer .brand{color:#fff}
 <div class="lb" id="lb"><button class="lx" id="lbX" aria-label="Cerrar">✕</button><button class="ll" id="lbL" aria-label="Anterior">‹</button><img id="lbImg" alt=""><button class="lr" id="lbR" aria-label="Siguiente">›</button><span class="lc" id="lbC"></span></div>
 <div class="toast" id="toast"></div>
 
+<script src="config.js"></script>
 <script>
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -574,8 +575,20 @@ function cake(c = []){
 }
 
 /* ---------- Carga ---------- */
+// Lee el contenido desde Supabase; si no está configurado o falla, usa datos.json
+async function obtenerDatos(){
+  const C = window.MDS_CONFIG || {};
+  if (C.supabaseUrl && C.supabaseKey) {
+    try {
+      const r = await fetch(`${C.supabaseUrl.replace(/\/+$/, "")}/rest/v1/sitio?id=eq.1&select=datos`, { headers: { apikey: C.supabaseKey }, cache: "no-store" });
+      if (r.ok) { const j = await r.json(); if (j[0] && j[0].datos) return j[0].datos; }
+    } catch(e) {}
+  }
+  const r = await fetch("datos.json?v=" + Date.now(), {cache:"no-store"}); if (!r.ok) throw 0;
+  return r.json();
+}
 async function iniciar(){
-  try { const r = await fetch("datos.json?v=" + Date.now(), {cache:"no-store"}); if (!r.ok) throw 0; const d = await r.json(); if (recibido) return; D = d; }
+  try { const d = await obtenerDatos(); if (recibido) return; D = d; }
   catch(e) {
     if (PREVIEW) return;
     document.body.innerHTML = `<div class="err"><div><div style="font-size:3rem">🧁</div><h2>Estamos horneando algo rico</h2><p>No pudimos cargar la página. Vuelve a intentarlo en un momento.</p></div></div>`;
