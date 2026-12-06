@@ -768,7 +768,7 @@ $("#sClave").onclick = () => pedirClave("Mi contraseña", YO?.email || "", async
 
 /* ---------- Usuarios (solo administradores) ---------- */
 async function fnUsuarios(body){
-  const { data, error } = await sb.functions.invoke("usuarios", { body });
+  const { data, error } = await sb.functions.invoke(CFG.funcionUsuarios || "usuarios", { body });
   if (error) {
     let m = error.message;
     try { const j = await error.context.json(); m = j.error || m; } catch(_) {}
