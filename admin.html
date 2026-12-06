@@ -99,10 +99,12 @@ main{min-width:0;display:flex;flex-direction:column}
   .app,.app.conPrev{grid-template-columns:1fr}
   .side{position:fixed;left:0;top:0;width:270px;transform:translateX(-100%);transition:.3s}
   .side.on{transform:none;box-shadow:20px 0 60px rgba(0,0,0,.4)}
+  .sback{position:fixed;inset:0;z-index:29;background:rgba(20,6,15,.45);backdrop-filter:blur(2px)}
   .menub{display:grid;place-items:center}
   .top{padding:12px 16px}.top h2{font-size:1.2rem}
   .content{padding:16px}
-  .g2,.g3{grid-template-columns:1fr}
+  .g3{grid-template-columns:1fr 1fr}
+  .top{gap:8px}.top .btn{padding:9px 12px}
   .tacts .lbl{display:none}
 }
 .tacts{display:flex;gap:8px;flex-wrap:wrap}
@@ -164,6 +166,18 @@ main{min-width:0;display:flex;flex-direction:column}
 .ib:hover{border-color:var(--p);color:var(--p)}
 .ib.del:hover{border-color:var(--bad);color:var(--bad);background:#fef2f2}
 .ib:disabled{opacity:.3;cursor:default}
+@media(max-width:640px){
+  .g2,.g3{grid-template-columns:1fr}
+  .lrow{grid-template-columns:1fr!important}
+  .lrow [style*="grid-row"]{grid-row:auto!important}
+  .lacts{justify-content:flex-end}
+  #mSizes .size{grid-template-columns:1fr 104px 38px}
+  .mb,.mh,.mf{padding-left:16px;padding-right:16px}
+  .modal{padding:12px 8px}
+  .hello{padding:22px}.hello h1{font-size:1.4rem}
+  #bPub{flex:1}.tacts{width:100%}
+  .top h2{font-size:1.1rem}
+}
 @media(max-width:700px){.pc{flex-wrap:wrap}.pcacts{width:100%;justify-content:flex-start}.pcimg{width:70px;height:70px}}
 
 /* ---------- Listas ---------- */
@@ -302,6 +316,7 @@ main{min-width:0;display:flex;flex-direction:column}
 
 <!-- ============ APP ============ -->
 <div class="app hidden" id="app">
+  <div class="sback hidden" id="sback"></div>
   <aside class="side" id="side">
     <div class="sbrand"><img id="sLogo" src="img/logo.jpg" alt=""><div><b id="sNombre">Magia de Sabores</b><small>Panel de administración</small></div></div>
     <nav class="snav" id="snav">
@@ -661,13 +676,15 @@ function ir(s){
   $$("#snav button").forEach(b => b.classList.toggle("on", b.dataset.s === s));
   $$(".sec").forEach(x => x.classList.toggle("on", x.dataset.sec === s));
   $("#secT").textContent = TITULOS[s];
-  $("#side").classList.remove("on");
+  menu(false);
   if (s === "resumen") renderResumen();
   window.scrollTo({top: 0});
   enviarPrev(true);
 }
 $("#snav").addEventListener("click", e => { const b = e.target.closest("[data-s]"); if (b) ir(b.dataset.s); });
-$("#menuB").onclick = () => $("#side").classList.toggle("on");
+const menu = on => { $("#side").classList.toggle("on", on); $("#sback").classList.toggle("hidden", !on); };
+$("#menuB").onclick = () => menu(!$("#side").classList.contains("on"));
+$("#sback").onclick = () => menu(false);
 document.addEventListener("click", e => { const g = e.target.closest("[data-go]"); if (!g) return; ir(g.dataset.go); if (g.dataset.new) abrirEditor(null); });
 
 /* ---------- Render ---------- */
