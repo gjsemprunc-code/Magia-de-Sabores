@@ -268,6 +268,25 @@ main{min-width:0;display:flex;flex-direction:column}
 @keyframes sp{to{transform:rotate(360deg)}}
 .bar{height:8px;border-radius:4px;background:var(--p-l);overflow:hidden;margin-top:14px}
 .bar i{display:block;height:100%;background:var(--p);width:0;transition:width .3s}
+/* ---------- Acceso y usuarios ---------- */
+.link{display:block;margin:16px auto 0;color:var(--p);font-weight:700;font-size:.9rem}
+.link:hover{text-decoration:underline}
+.okmsg{background:#ecfdf3;color:var(--ok);padding:11px 14px;border-radius:12px;font-size:.88rem;margin-top:14px;font-weight:600}
+.pw{display:flex;gap:8px;align-items:stretch;margin-top:6px}
+.pw input{margin-top:0!important;flex:1;min-width:0}
+.pw .ver{width:46px;border:1.5px solid var(--line);border-radius:12px;background:#fff;flex:none}
+.yo{display:flex;align-items:center;gap:10px;padding:10px 12px;margin-bottom:6px;border-radius:12px;background:rgba(255,255,255,.06)}
+.yo b{display:block;font-size:.88rem;line-height:1.2;color:#fff;word-break:break-all}
+.yo small{color:rgba(255,255,255,.5);font-size:.76rem}
+.av{width:36px;height:36px;border-radius:50%;background:var(--p);color:#fff;display:grid;place-items:center;font-weight:800;flex:none;text-transform:uppercase}
+.ulist{display:grid;gap:10px}
+.urow{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--p-s);flex-wrap:wrap}
+.urow .ui{flex:1;min-width:180px}
+.urow .ui b{display:block;color:var(--ink)}
+.urow .ui em{font-style:normal;font-size:.72rem;font-weight:800;background:var(--p);color:#fff;padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:middle}
+.urow .ui small{color:var(--mut);font-size:.82rem;word-break:break-all}
+.urow select{padding:9px 10px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font-weight:600}
+.urow select:disabled{opacity:.6}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,120px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:999px;font-weight:600;z-index:200;transition:transform .35s cubic-bezier(.3,1.4,.5,1);max-width:92vw;text-align:center;box-shadow:0 20px 40px -10px rgba(0,0,0,.4)}
 .toast.on{transform:translate(-50%,0)}
 
@@ -291,26 +310,20 @@ main{min-width:0;display:flex;flex-direction:column}
     <img class="lg" id="lLogo" src="img/logo.jpg" alt="">
     <h1>Panel de administración</h1>
     <p id="lNombre">Magia de Sabores</p>
-    <label class="f">Clave de acceso <small>(token de GitHub)</small><input id="lToken" type="password" placeholder="github_pat_…" autocomplete="off"></label>
-    <details class="adv"><summary>Datos del repositorio</summary>
-      <div class="row3">
-        <label class="f">Usuario<input id="lOwner"></label>
-        <label class="f">Repositorio<input id="lRepo"></label>
-        <label class="f">Rama<input id="lBranch" placeholder="main"></label>
-      </div>
-    </details>
-    <label class="check"><input type="checkbox" id="lRem" checked> Recordar en este dispositivo</label>
-    <button class="btn p" id="lBtn">Entrar al panel</button>
+    <form id="fLogin" autocomplete="on" onsubmit="return false">
+      <label class="f">Correo<input id="lEmail" type="email" autocomplete="username" placeholder="tu@correo.com"></label>
+      <label class="f">Contraseña<span class="pw"><input id="lPass" type="password" autocomplete="current-password"><button type="button" class="ver" data-ver="lPass" aria-label="Mostrar contraseña">👁</button></span></label>
+      <button class="btn p" id="lBtn" type="submit">Entrar al panel</button>
+      <button class="link" id="lOlvide" type="button">¿Olvidaste tu contraseña?</button>
+    </form>
+    <form id="fNueva" class="hidden" onsubmit="return false">
+      <p class="mut" style="text-align:center;margin:-10px 0 16px">Crea tu nueva contraseña (mínimo 8 caracteres).</p>
+      <label class="f">Nueva contraseña<input id="nPass" type="password" autocomplete="new-password"></label>
+      <label class="f">Repite la contraseña<input id="nPass2" type="password" autocomplete="new-password"></label>
+      <button class="btn p" id="nBtn" type="submit">Guardar y entrar</button>
+    </form>
     <div class="err hidden" id="lErr"></div>
-    <details class="help"><summary>¿Cómo obtengo la clave?</summary>
-      <ol>
-        <li>Entra a GitHub → <b>Settings → Developer settings → Personal access tokens → Fine-grained tokens</b>.</li>
-        <li>Presiona <b>Generate new token</b>, ponle un nombre y una fecha de vencimiento.</li>
-        <li>En <b>Repository access</b> elige <b>Only select repositories</b> y marca este repositorio.</li>
-        <li>En <b>Permissions → Contents</b> elige <b>Read and write</b>.</li>
-        <li>Genera el token, cópialo y pégalo aquí. Guárdalo en un lugar seguro.</li>
-      </ol>
-    </details>
+    <div class="okmsg hidden" id="lOk"></div>
   </div>
 </div>
 
@@ -332,9 +345,13 @@ main{min-width:0;display:flex;flex-direction:column}
       <button data-s="tienda"><i>📞</i>Contacto y horario</button>
       <button data-s="pagos"><i>💳</i>Formas de pago</button>
       <button data-s="apariencia"><i>🖌️</i>Logo y colores</button>
+      <div class="grp adminOnly">Equipo</div>
+      <button data-s="usuarios" class="adminOnly"><i>👥</i>Usuarios</button>
     </nav>
     <div class="sfoot">
+      <div class="yo"><span class="av" id="yoAv">?</span><div><b id="yoNombre"></b><small id="yoRol"></small></div></div>
       <a id="sVer" href="./" target="_blank" rel="noopener">🌐 Ver mi página</a>
+      <button id="sClave">🔑 Mi contraseña</button>
       <button id="sSalir">🚪 Cerrar sesión</button>
     </div>
   </aside>
@@ -495,6 +512,24 @@ main{min-width:0;display:flex;flex-direction:column}
         </div>
       </section>
 
+      <!-- Usuarios (solo administradores) -->
+      <section class="sec" data-sec="usuarios">
+        <div class="card"><h3>Agregar usuario</h3><p class="d">La persona entra al panel con este correo y contraseña. Recomiéndale cambiarla en «Mi contraseña» la primera vez que entre.</p>
+          <div class="g2">
+            <label class="f">Nombre<input id="uNombre" placeholder="Raquel Monserratt" autocomplete="off"></label>
+            <label class="f">Correo<input id="uEmail" type="email" placeholder="correo@ejemplo.com" autocomplete="off"></label>
+          </div>
+          <div class="g2">
+            <label class="f">Contraseña inicial <small>(mínimo 8 caracteres)</small><span class="pw"><input id="uPass" autocomplete="new-password"><button type="button" class="btn s" id="uGen">Generar</button></span></label>
+            <label class="f">Rol<select id="uRol"><option value="editor">Editor · cambia el contenido</option><option value="admin">Administrador · todo, incluidos usuarios</option></select></label>
+          </div>
+          <button class="btn p" id="uCrear">＋ Crear usuario</button>
+        </div>
+        <div class="card"><h3>Usuarios con acceso</h3><p class="d"><b>Editor:</b> productos, fotos, precios, textos y apariencia. <b>Administrador:</b> además crea, cambia y elimina usuarios.</p>
+          <div class="ulist" id="uLista"></div>
+        </div>
+      </section>
+
       <!-- Apariencia -->
       <section class="sec" data-sec="apariencia">
         <div class="card"><h3>Logo</h3><p class="d">Se usa en el menú, el banner, el pie de página y como ícono de la pestaña. Ideal: imagen cuadrada.</p>
@@ -560,23 +595,33 @@ main{min-width:0;display:flex;flex-direction:column}
   </div>
 </div>
 
+<div class="modal hidden" id="claveM"><div class="cbox" style="text-align:left">
+  <h3 id="kT" style="margin-bottom:4px">Cambiar contraseña</h3><p class="mut" id="kD" style="margin:0 0 16px;font-size:.9rem"></p>
+  <label class="f">Nueva contraseña<input id="k1" type="password" autocomplete="new-password"></label>
+  <label class="f">Repite la contraseña<input id="k2" type="password" autocomplete="new-password"></label>
+  <div class="err hidden" id="kErr" style="margin:0 0 14px"></div>
+  <div style="justify-content:flex-end"><button class="btn" id="kNo">Cancelar</button><button class="btn p" id="kSi">Guardar</button></div>
+</div></div>
 <div class="modal hidden" id="confirm"><div class="cbox"><div style="font-size:2.4rem">🤔</div><p id="cMsg"></p><div><button class="btn" id="cNo">Cancelar</button><button class="btn p" id="cSi">Sí</button></div></div></div>
 <div class="modal hidden" id="pubOv"><div class="pubbox"><div class="spin" id="pubSpin"></div><h3 id="pubT">Publicando…</h3><p class="mut" id="pubM"></p><div class="bar"><i id="pubBar"></i></div><div id="pubFin" class="hidden" style="margin-top:18px;display:flex;gap:8px;justify-content:center"></div></div></div>
 <div class="toast" id="toast"></div>
 
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const CONFIG = { owner: "gjsemprunc-code", repo: "Magia-de-Sabores", branch: "main" };
+const RECUPERAR = /type=recovery/.test(location.hash);   // se lee antes de que Supabase limpie la dirección
+const CFG = window.MDS_CONFIG || {};
+const sb = CFG.supabaseUrl && CFG.supabaseKey && window.supabase ? window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey) : null;
+const BUCKET = "imagenes";
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const HEX = /^#[0-9a-f]{6}$/i;
 const fmt = n => "$" + Math.round(Number(n) || 0).toLocaleString("es-CL");
 const getP = (o, p) => p.split(".").reduce((a, k) => a == null ? a : a[k], o);
 const setP = (o, p, v) => { const ks = p.split("."); let a = o; ks.slice(0, -1).forEach(k => { if (a[k] == null || typeof a[k] !== "object") a[k] = {}; a = a[k]; }); a[ks.at(-1)] = v; };
-const store = { get: k => { try { return localStorage.getItem(k); } catch(e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch(e) {} }, del: k => { try { localStorage.removeItem(k); } catch(e) {} } };
-
-let S = null, D = null, sha = null, original = "", sec = "resumen";
-const TITULOS = { resumen:"Inicio", banner:"Banner principal", productos:"Productos", personalizada:"Torta personalizada", nosotros:"Nosotros", testimonios:"Testimonios", faq:"Preguntas frecuentes", tienda:"Contacto y horario", pagos:"Formas de pago", apariencia:"Logo y colores" };
-const ANCLA = { resumen:"inicio", banner:"inicio", productos:"catalogo", personalizada:"personalizada", nosotros:"nosotros", testimonios:"testimonios", faq:"faq", tienda:"contacto", pagos:"como", apariencia:"inicio" };
+let YO = null, D = null, version = null, original = "", sec = "resumen";
+const TITULOS = { resumen:"Inicio", banner:"Banner principal", productos:"Productos", personalizada:"Torta personalizada", nosotros:"Nosotros", testimonios:"Testimonios", faq:"Preguntas frecuentes", tienda:"Contacto y horario", pagos:"Formas de pago", apariencia:"Logo y colores", usuarios:"Usuarios" };
+const ANCLA = { resumen:"inicio", banner:"inicio", productos:"catalogo", personalizada:"personalizada", nosotros:"nosotros", testimonios:"testimonios", faq:"faq", tienda:"contacto", pagos:"como", apariencia:"inicio", usuarios:"inicio" };
 const TEMAS = [
   {n:"Magia rosa", primario:"#e2187a", oscuro:"#1c0d17", acento:"#ffc94d", fondo:"#fff7fb"},
   {n:"Frambuesa", primario:"#d6264f", oscuro:"#210a10", acento:"#ffb86b", fondo:"#fff7f5"},
@@ -592,34 +637,18 @@ function cake(c = []){
   return `<svg viewBox="0 0 200 190"><rect x="32" y="96" width="136" height="70" rx="14" fill="${a}"/><rect x="32" y="126" width="136" height="9" fill="${b}" opacity=".85"/><ellipse cx="100" cy="96" rx="68" ry="15" fill="${b}"/><rect x="56" y="52" width="88" height="46" rx="12" fill="${a}"/><ellipse cx="100" cy="53" rx="44" ry="10" fill="${b}"/><rect x="96" y="22" width="8" height="26" rx="3" fill="${d}"/><path d="M100 6c6 7 6 13 0 16-6-3-6-9 0-16z" fill="#ffc94d"/><circle cx="68" cy="112" r="4.5" fill="${d}"/><circle cx="100" cy="116" r="4.5" fill="${d}"/><circle cx="132" cy="112" r="4.5" fill="${d}"/></svg>`;
 }
 
-/* ---------- GitHub ---------- */
-const api = (path, opt = {}) => fetch(`https://api.github.com/repos/${S.owner}/${S.repo}${path}`, {
-  ...opt, cache: "no-store", headers: { "Authorization": `Bearer ${S.token}`, "Accept": "application/vnd.github+json", ...(opt.headers || {}) }
-});
-const raw = p => `https://raw.githubusercontent.com/${S.owner}/${S.repo}/${S.branch}/${p}`;
-const verSrc = s => !s ? "" : /^(data:|https?:)/.test(s) ? s : S ? raw(s) : s;
-// Si la copia "raw" aún no existe, usar la del sitio publicado
-document.addEventListener("error", e => {
-  const im = e.target;
-  if (im.tagName === "IMG" && S && im.src.startsWith(raw("")) && !im.dataset.fb) { im.dataset.fb = 1; im.src = im.src.slice(raw("").length); }
-}, true);
-function b64enc(str){ const by = new TextEncoder().encode(str); let bin = ""; for (let i = 0; i < by.length; i += 0x8000) bin += String.fromCharCode(...by.subarray(i, i + 0x8000)); return btoa(bin); }
-function b64dec(b){ const bin = atob(b.replace(/\s/g, "")); return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))); }
-async function putFile(path, content, message, fsha){
-  const body = { message, content, branch: S.branch }; if (fsha) body.sha = fsha;
-  const r = await api(`/contents/${path}`, { method: "PUT", body: JSON.stringify(body) });
-  if (r.status === 409 || (r.status === 422 && fsha)) throw new Error("conflicto");
-  if (!r.ok) {
-    if (r.status === 401) throw new Error("la clave no es válida o venció. Cierra sesión y entra con una clave nueva.");
-    if (r.status === 403 || r.status === 404) throw new Error("la clave no tiene permiso de escritura (Contents: Read and write).");
-    throw new Error(`GitHub respondió ${r.status}`);
-  }
-  return r.json();
+/* ---------- Datos en Supabase ---------- */
+// Las fotos subidas quedan como URL completa de Supabase; las antiguas (img/…) se sirven desde esta misma web.
+const verSrc = s => s || "";
+async function leerSitio(){
+  const { data, error } = await sb.from("sitio").select("datos, actualizado").eq("id", 1).maybeSingle();
+  if (error) throw new Error("No se pudieron leer los datos: " + error.message);
+  if (!data) throw new Error("La base de datos está vacía. Ejecuta el archivo supabase/setup.sql en Supabase.");
+  return data;
 }
 async function cargarDatos(){
-  const r = await api(`/contents/datos.json?ref=${encodeURIComponent(S.branch)}`);
-  if (!r.ok) throw new Error(r.status === 404 ? "No encontré datos.json en el repositorio." : `No se pudieron leer los datos (${r.status}).`);
-  const j = await r.json(); sha = j.sha; D = JSON.parse(b64dec(j.content)); normalizar(); original = JSON.stringify(D);
+  const s = await leerSitio();
+  D = s.datos; version = s.actualizado; normalizar(); original = JSON.stringify(D);
 }
 function normalizar(){
   D.tienda ||= {}; D.tema ||= {}; D.banner ||= {}; D.nosotros ||= {}; D.personalizada ||= {};
@@ -632,52 +661,179 @@ function normalizar(){
   D.productos.forEach(p => { if (!Array.isArray(p.imagenes)) p.imagenes = p.imagen ? [p.imagen] : []; delete p.imagen; if (!Array.isArray(p.tamanos)) p.tamanos = []; });
 }
 
-/* ---------- Acceso ---------- */
-function autodetectar(){
-  const m = location.hostname.match(/^([^.]+)\.github\.io$/i), seg = location.pathname.split("/").filter(Boolean);
-  return { owner: m ? m[1] : CONFIG.owner, repo: m && seg.length && !seg[0].endsWith(".html") ? seg[0] : CONFIG.repo };
+/* ---------- Acceso (correo y contraseña) ---------- */
+function aviso(texto, ok = false){
+  $("#lErr").classList.toggle("hidden", ok || !texto); $("#lOk").classList.toggle("hidden", !ok || !texto);
+  (ok ? $("#lOk") : $("#lErr")).textContent = texto || "";
 }
-function prellenar(){
-  fetch("datos.json?v=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.json() : null).then(d => {
-    if (!d) return; if (d.tienda?.logo) $("#lLogo").src = d.tienda.logo; if (d.tienda?.nombre) $("#lNombre").textContent = d.tienda.nombre;
-    if (HEX.test(d.tema?.primario || "")) document.documentElement.style.setProperty("--p", d.tema.primario);
+const ocupado = (btn, on, txt) => { btn.disabled = on; if (txt) btn.textContent = txt; };
+const errAuth = e => {
+  const m = e?.message || String(e);
+  if (/invalid login|invalid credentials/i.test(m)) return "Correo o contraseña incorrectos.";
+  if (/rate limit|too many/i.test(m)) return "Demasiados intentos. Espera unos minutos y vuelve a probar.";
+  if (/should be different/i.test(m)) return "La nueva contraseña debe ser distinta a la anterior.";
+  if (/password/i.test(m) && /characters|short|weak/i.test(m)) return "La contraseña es muy corta o débil.";
+  return m;
+};
+async function arrancar(){
+  if (!sb) {
+    $("#fLogin").classList.add("hidden");
+    aviso("El panel aún no está conectado a Supabase. Completa el archivo config.js con la URL y la clave publicable de tu proyecto (ver SUPABASE.md).");
+    return;
+  }
+  leerSitio().then(s => {
+    const t = s.datos?.tienda || {};
+    if (t.logo) $("#lLogo").src = t.logo; if (t.nombre) $("#lNombre").textContent = t.nombre;
+    if (HEX.test(s.datos?.tema?.primario || "")) document.documentElement.style.setProperty("--p", s.datos.tema.primario);
   }).catch(() => {});
-  const saved = JSON.parse(store.get("mds_admin") || "null"), a = autodetectar();
-  $("#lOwner").value = saved?.owner || a.owner; $("#lRepo").value = saved?.repo || a.repo; $("#lBranch").value = saved?.branch || CONFIG.branch;
-  if (saved?.token) { $("#lToken").value = saved.token; entrar(); }
+  sb.auth.onAuthStateChange(ev => { if (ev === "PASSWORD_RECOVERY") mostrarNueva(); });
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return;
+  if (RECUPERAR) return mostrarNueva();
+  try { await abrirPanel(session.user); } catch(e) { aviso(e.message); }
 }
-async function entrar(){
-  const err = $("#lErr"); err.classList.add("hidden");
-  S = { owner: $("#lOwner").value.trim(), repo: $("#lRepo").value.trim(), branch: $("#lBranch").value.trim() || "main", token: $("#lToken").value.trim() };
-  if (!S.owner || !S.repo || !S.token) { err.textContent = "Pega tu clave de acceso para entrar."; err.classList.remove("hidden"); return; }
-  const btn = $("#lBtn"); btn.disabled = true; btn.textContent = "Entrando…";
+function mostrarNueva(){
+  $("#fLogin").classList.add("hidden"); $("#fNueva").classList.remove("hidden"); aviso("");
+  setTimeout(() => $("#nPass").focus(), 50);
+}
+async function abrirPanel(user){
+  const { data: p, error } = await sb.from("perfiles").select("id, email, nombre, rol").eq("id", user.id).maybeSingle();
+  if (error) throw new Error("No se pudo revisar tu acceso: " + error.message);
+  if (!p) { await sb.auth.signOut(); throw new Error("Tu cuenta no tiene acceso al panel. Pide a un administrador que te agregue."); }
+  YO = p;
+  await cargarDatos();
+  $("#login").classList.add("hidden"); $("#app").classList.remove("hidden");
+  const esAdmin = YO.rol === "admin";
+  $$(".adminOnly").forEach(e => e.classList.toggle("hidden", !esAdmin));
+  $("#yoNombre").textContent = YO.nombre || YO.email;
+  $("#yoRol").textContent = esAdmin ? "Administrador" : "Editor";
+  $("#yoAv").textContent = (YO.nombre || YO.email || "?").trim()[0];
+  renderTodo(); actualizarEstado();
+}
+$("#fLogin").addEventListener("submit", async () => {
+  const email = $("#lEmail").value.trim(), password = $("#lPass").value, btn = $("#lBtn");
+  aviso(""); if (!email || !password) return aviso("Escribe tu correo y contraseña.");
+  ocupado(btn, true, "Entrando…");
   try {
-    const r = await api("");
-    if (r.status === 401) throw new Error("La clave no es válida o venció.");
-    if (r.status === 404) throw new Error("No encontré el repositorio o la clave no tiene acceso a él.");
-    if (!r.ok) throw new Error(`GitHub respondió ${r.status}.`);
-    const repo = await r.json();
-    if (repo.permissions && !repo.permissions.push) throw new Error("La clave no tiene permiso de escritura (Contents: Read and write).");
-    await cargarDatos();
-    if ($("#lRem").checked) store.set("mds_admin", JSON.stringify(S)); else store.del("mds_admin");
-    $("#login").classList.add("hidden"); $("#app").classList.remove("hidden");
-    renderTodo(); actualizarEstado();
-  } catch(e) {
-    err.textContent = e.message || "No se pudo entrar."; err.classList.remove("hidden"); store.del("mds_admin");
-  } finally { btn.disabled = false; btn.textContent = "Entrar al panel"; }
+    const { data, error } = await sb.auth.signInWithPassword({ email, password });
+    if (error) throw error;
+    await abrirPanel(data.user);
+  } catch(e) { aviso(errAuth(e)); }
+  finally { ocupado(btn, false, "Entrar al panel"); }
+});
+$("#lOlvide").onclick = async () => {
+  const email = $("#lEmail").value.trim();
+  if (!email) { aviso("Escribe tu correo arriba y vuelve a presionar «¿Olvidaste tu contraseña?»."); $("#lEmail").focus(); return; }
+  const btn = $("#lOlvide"); ocupado(btn, true);
+  try {
+    const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+    if (error) throw error;
+    aviso("Si ese correo tiene acceso, te llegará un enlace para crear una contraseña nueva. Revisa también la carpeta de spam.", true);
+  } catch(e) { aviso(errAuth(e)); }
+  finally { ocupado(btn, false); }
+};
+$("#fNueva").addEventListener("submit", async () => {
+  const a = $("#nPass").value, b = $("#nPass2").value, btn = $("#nBtn");
+  if (a.length < 8) return aviso("La contraseña debe tener al menos 8 caracteres.");
+  if (a !== b) return aviso("Las contraseñas no coinciden.");
+  ocupado(btn, true, "Guardando…");
+  try {
+    const { data, error } = await sb.auth.updateUser({ password: a });
+    if (error) throw error;
+    history.replaceState(null, "", location.pathname);
+    await abrirPanel(data.user);
+    toast("Contraseña actualizada");
+  } catch(e) { aviso(errAuth(e)); }
+  finally { ocupado(btn, false, "Guardar y entrar"); }
+});
+$$("[data-ver]").forEach(b => b.onclick = () => { const i = document.getElementById(b.dataset.ver); i.type = i.type === "password" ? "text" : "password"; });
+$("#sSalir").onclick = () => preguntar(hayCambios() ? "Tienes cambios sin publicar. ¿Cerrar sesión igual?" : "¿Cerrar sesión en este dispositivo?", async () => { D = null; await sb.auth.signOut(); location.reload(); }, "Cerrar sesión");
+
+/* ---------- Cambiar contraseña (la propia o la de otro usuario) ---------- */
+function pedirClave(titulo, detalle, guardar){
+  $("#kT").textContent = titulo; $("#kD").textContent = detalle; $("#k1").value = $("#k2").value = ""; $("#kErr").classList.add("hidden");
+  $("#claveM").classList.remove("hidden"); setTimeout(() => $("#k1").focus(), 50);
+  $("#kNo").onclick = () => $("#claveM").classList.add("hidden");
+  $("#kSi").onclick = async () => {
+    const a = $("#k1").value, b = $("#k2").value, err = $("#kErr");
+    const mal = a.length < 8 ? "Mínimo 8 caracteres." : a !== b ? "Las contraseñas no coinciden." : "";
+    if (mal) { err.textContent = mal; err.classList.remove("hidden"); return; }
+    ocupado($("#kSi"), true, "Guardando…");
+    try { await guardar(a); $("#claveM").classList.add("hidden"); toast("Contraseña actualizada"); }
+    catch(e) { err.textContent = errAuth(e); err.classList.remove("hidden"); }
+    finally { ocupado($("#kSi"), false, "Guardar"); }
+  };
 }
-$("#lBtn").onclick = entrar;
-$("#lToken").addEventListener("keydown", e => { if (e.key === "Enter") entrar(); });
-$("#sSalir").onclick = () => preguntar(hayCambios() ? "Tienes cambios sin publicar. ¿Cerrar sesión igual?" : "¿Cerrar sesión en este dispositivo?", () => { store.del("mds_admin"); D = null; location.reload(); }, "Cerrar sesión");
+$("#sClave").onclick = () => pedirClave("Mi contraseña", YO?.email || "", async pass => { const { error } = await sb.auth.updateUser({ password: pass }); if (error) throw error; });
+
+/* ---------- Usuarios (solo administradores) ---------- */
+async function fnUsuarios(body){
+  const { data, error } = await sb.functions.invoke(CFG.funcionUsuarios || "usuarios", { body });
+  if (error) {
+    let m = error.message;
+    try { const j = await error.context.json(); m = j.error || m; } catch(_) {}
+    if (/Failed to send|fetch/i.test(m)) m = "No se encontró la función «usuarios» en Supabase. Revisa el paso 4 de SUPABASE.md.";
+    throw new Error(m);
+  }
+  return data;
+}
+const fechaCorta = f => f ? new Date(f).toLocaleString("es-CL", { day:"numeric", month:"short", year:"numeric", hour:"2-digit", minute:"2-digit" }) : "nunca";
+async function renderUsuarios(){
+  const el = $("#uLista");
+  el.innerHTML = `<p class="mut">Cargando usuarios…</p>`;
+  try {
+    const { usuarios } = await fnUsuarios({ accion: "listar" });
+    el.innerHTML = usuarios.map(u => `<div class="urow">
+      <span class="av">${esc((u.nombre || u.email || "?").trim()[0])}</span>
+      <div class="ui"><b>${esc(u.nombre || u.email)}${u.soyYo ? "<em>Tú</em>" : ""}</b><small>${esc(u.email)} · último acceso: ${esc(fechaCorta(u.ultimo_acceso))}</small></div>
+      <select data-urol="${esc(u.id)}" ${u.soyYo ? "disabled title='No puedes cambiar tu propio rol'" : ""}><option value="editor" ${u.rol === "editor" ? "selected" : ""}>Editor</option><option value="admin" ${u.rol === "admin" ? "selected" : ""}>Administrador</option></select>
+      <button class="ib" data-uclave="${esc(u.id)}" data-email="${esc(u.email)}" title="Cambiar contraseña">🔑</button>
+      <button class="ib del" data-udel="${esc(u.id)}" data-email="${esc(u.email)}" ${u.soyYo ? "disabled" : ""} title="Eliminar">🗑</button>
+    </div>`).join("") || `<p class="mut">No hay usuarios.</p>`;
+  } catch(e) { el.innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+}
+$("#uLista").addEventListener("change", async e => {
+  const s = e.target.closest("[data-urol]"); if (!s) return;
+  s.disabled = true;
+  try { await fnUsuarios({ accion: "rol", id: s.dataset.urol, rol: s.value }); toast("Rol actualizado"); }
+  catch(err) { toast(err.message); }
+  renderUsuarios();
+});
+$("#uLista").addEventListener("click", e => {
+  const k = e.target.closest("[data-uclave]"), d = e.target.closest("[data-udel]");
+  if (k) pedirClave("Nueva contraseña", "Para " + k.dataset.email + ". Compártela con la persona por un medio privado.", pass => fnUsuarios({ accion: "clave", id: k.dataset.uclave, password: pass }));
+  if (d) preguntar(`¿Eliminar el acceso de ${d.dataset.email}? Ya no podrá entrar al panel.`, async () => {
+    try { await fnUsuarios({ accion: "eliminar", id: d.dataset.udel }); toast("Usuario eliminado"); renderUsuarios(); } catch(err) { toast(err.message); }
+  }, "Eliminar");
+});
+$("#uGen").onclick = () => {
+  const abc = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789", n = new Uint32Array(10);
+  crypto.getRandomValues(n); $("#uPass").value = [...n].map(x => abc[x % abc.length]).join("");
+};
+$("#uCrear").onclick = async () => {
+  const nombre = $("#uNombre").value.trim(), email = $("#uEmail").value.trim(), password = $("#uPass").value, rol = $("#uRol").value, btn = $("#uCrear");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return toast("Escribe un correo válido");
+  if (password.length < 8) return toast("La contraseña debe tener al menos 8 caracteres");
+  ocupado(btn, true, "Creando…");
+  try {
+    await fnUsuarios({ accion: "crear", nombre, email, password, rol });
+    toast("Usuario creado. Comparte el correo y la contraseña con la persona.");
+    $("#uNombre").value = $("#uEmail").value = $("#uPass").value = ""; $("#uRol").value = "editor";
+    renderUsuarios();
+  } catch(e) { toast(e.message); }
+  finally { ocupado(btn, false, "＋ Crear usuario"); }
+};
 
 /* ---------- Navegación ---------- */
 function ir(s){
+  if (s === "usuarios" && YO?.rol !== "admin") s = "resumen";
   sec = s;
   $$("#snav button").forEach(b => b.classList.toggle("on", b.dataset.s === s));
   $$(".sec").forEach(x => x.classList.toggle("on", x.dataset.sec === s));
   $("#secT").textContent = TITULOS[s];
   menu(false);
   if (s === "resumen") renderResumen();
+  if (s === "usuarios") renderUsuarios();
   window.scrollTo({top: 0});
   enviarPrev(true);
 }
@@ -707,7 +863,7 @@ function aplicarMarca(){
   ["#sLogo","#rLogo"].forEach(s => $(s).src = logo);
   $("#sNombre").textContent = D.tienda.nombre || "Mi tienda";
   if (HEX.test(D.tema.primario || "")) document.documentElement.style.setProperty("--p", D.tema.primario);
-  const url = `https://${S.owner.toLowerCase()}.github.io/${S.repo}/`;
+  const url = new URL("./", location.href).href;
   $("#rUrl").href = $("#sVer").href = url; $("#rUrl").textContent = url.replace("https://", "");
 }
 function renderResumen(){
@@ -953,9 +1109,7 @@ $("#dias").addEventListener("click", e => {
 let prevMode = "movil", prevTimer, prevListo = false;
 const destino = () => location.origin === "null" ? "*" : location.origin;
 function datosPrev(){
-  const c = JSON.parse(JSON.stringify(D));
-  const fix = o => { for (const k in o) { const v = o[k]; if (typeof v === "string" && /^img\//.test(v)) o[k] = raw(v); else if (v && typeof v === "object") fix(v); } };
-  fix(c); return c;
+  return JSON.parse(JSON.stringify(D));
 }
 function enviarPrev(conAncla){
   if ($("#prev").classList.contains("hidden") || !prevListo) return;
@@ -1003,25 +1157,32 @@ async function publicar(){
       const { o, k, nombre } = pend[i], v = o[k];
       $("#pubM").textContent = `Subiendo imagen ${i + 1} de ${pend.length}…`;
       const ext = v.startsWith("data:image/png") ? "png" : "jpg";
-      const path = `img/${String(nombre || "foto").toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "foto"}-${Date.now()}-${i}.${ext}`;
-      await putFile(path, v.split(",")[1], "Imagen: " + path.slice(4));
-      o[k] = path;
+      const path = `${String(nombre || "foto").toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "foto"}-${Date.now()}-${i}.${ext}`;
+      const blob = await (await fetch(v)).blob();
+      const { error: errS } = await sb.storage.from(BUCKET).upload(path, blob, { contentType: blob.type, cacheControl: "31536000", upsert: false });
+      if (errS) throw new Error("no se pudo subir una imagen (" + errS.message + ")");
+      o[k] = sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
       bar.style.width = ((i + 1) / total * 100) + "%";
     }
     $("#pubM").textContent = "Guardando los datos…";
-    const res = await putFile("datos.json", b64enc(JSON.stringify(D, null, 2) + "\n"), "Actualización desde el panel", sha);
-    sha = res.content.sha; original = JSON.stringify(D);
+    // Solo guarda si nadie más publicó desde que cargaste (evita pisar cambios ajenos)
+    const { data: filas, error } = await sb.from("sitio")
+      .update({ datos: D, actualizado: new Date().toISOString(), actualizado_por: YO.id })
+      .eq("id", 1).eq("actualizado", version).select("actualizado");
+    if (error) throw new Error(error.message);
+    if (!filas.length) throw new Error("conflicto");
+    version = filas[0].actualizado; original = JSON.stringify(D);
     bar.style.width = "100%";
     $("#pubSpin").classList.add("hidden");
     $("#pubT").textContent = "¡Publicado! 🎉";
-    $("#pubM").textContent = "Tu página se actualiza en 1 a 2 minutos.";
+    $("#pubM").textContent = "Los cambios ya están en tu página.";
     $("#pubFin").innerHTML = `<a class="btn" href="${esc($("#sVer").href)}" target="_blank" rel="noopener">Ver mi página</a><button class="btn p" id="pubOk">Listo</button>`;
     $("#pubFin").classList.remove("hidden"); $("#pubOk").onclick = () => ov.classList.add("hidden");
     renderTodo(); actualizarEstado();
   } catch(e) {
     $("#pubSpin").classList.add("hidden");
     $("#pubT").textContent = "No se pudo publicar 😕";
-    $("#pubM").textContent = e.message === "conflicto" ? "Los datos se cambiaron desde otro lugar (otra pestaña o dispositivo). Anota tus cambios, presiona «Descartar» y vuelve a hacerlos." : "Error: " + e.message;
+    $("#pubM").textContent = e.message === "conflicto" ? "Otra persona (u otra pestaña) publicó cambios mientras editabas. Anota tus cambios, presiona «Descartar» para cargar la versión nueva y vuelve a hacerlos." : "Error: " + e.message;
     $("#pubFin").innerHTML = `<button class="btn p" id="pubOk">Entendido</button>`; $("#pubFin").classList.remove("hidden"); $("#pubOk").onclick = () => ov.classList.add("hidden");
     actualizarEstado();
   }
@@ -1037,10 +1198,10 @@ function preguntar(msg, si, txt = "Sí"){
   $("#cSi").onclick = () => { $("#confirm").classList.add("hidden"); si(); };
   $("#cNo").onclick = () => $("#confirm").classList.add("hidden");
 }
-document.addEventListener("keydown", e => { if (e.key === "Escape") { if (!$("#confirm").classList.contains("hidden")) $("#confirm").classList.add("hidden"); else if (!$("#modal").classList.contains("hidden")) cerrarModal(); } });
-let tt; function toast(m){ const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 2600); }
+document.addEventListener("keydown", e => { if (e.key === "Escape") { if (!$("#confirm").classList.contains("hidden")) $("#confirm").classList.add("hidden"); else if (!$("#claveM").classList.contains("hidden")) $("#claveM").classList.add("hidden"); else if (!$("#modal").classList.contains("hidden")) cerrarModal(); } });
+let tt; function toast(m){ const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 3200); }
 
-prellenar();
+arrancar();
 </script>
 </body>
 </html>

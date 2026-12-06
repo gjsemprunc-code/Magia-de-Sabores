@@ -9,18 +9,19 @@ Página de repostería artesanal (Chile) con catálogo, carrito, cotizador de to
 
 | Archivo | Para qué sirve |
 |---|---|
-| `index.html` | La página pública. Lee todo desde `datos.json`. |
+| `index.html` | La página pública. Lee el contenido desde Supabase. |
 | `admin.html` | Panel para editar productos, fotos, precios, textos, banner, logo y colores, con vista previa en vivo. |
-| `datos.json` | Todo el contenido de la tienda. Lo escribe el panel. |
-| `img/` | Logo y fotos que se suben desde el panel. |
+| `datos.json` | Copia de respaldo del contenido. |
+| `img/` | Logo original. Las fotos nuevas se guardan en Supabase. |
 
-## Entrar al panel
+## Panel con usuarios (Supabase)
 
-El panel guarda los cambios directamente en este repositorio, así que pide una **clave de acceso** (token de GitHub):
+El panel usa Supabase: cada persona entra con correo y contraseña, con rol **Administrador** o **Editor**. Los pasos de instalación están en [SUPABASE.md](SUPABASE.md).
 
-1. GitHub → **Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**.
-2. **Repository access:** *Only select repositories* → `Magia-de-Sabores`.
-3. **Permissions → Contents:** *Read and write*.
-4. Pon una fecha de vencimiento, genera el token y pégalo en el panel.
+| Archivo | Para qué sirve |
+|---|---|
+| `config.js` | URL y clave publicable del proyecto de Supabase. |
+| `supabase/setup.sql` | Tablas, roles, reglas de seguridad, espacio de fotos y contenido inicial. |
+| `supabase/functions/usuarios/index.ts` | Función que permite al administrador manejar usuarios. |
 
-Usa «Recordar en este dispositivo» solo en un equipo propio.
+`datos.json` queda como copia de respaldo: la página la usa solo si Supabase no está configurado o no responde.
